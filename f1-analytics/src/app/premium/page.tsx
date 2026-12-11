@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { motion as m } from "framer-motion";
-import { Crown, Check, X, Zap, FileDown, Sparkles, Gift, ShieldCheck, Infinity as InfIcon, CalendarDays, Newspaper, Gauge, Lock } from "lucide-react";
+import { Crown, Check, X, Zap, FileDown, Sparkles, ShieldCheck, CalendarDays, Gauge, Lock } from "lucide-react";
 import { useAssistant } from "@/components/ui/Assistant";
 import { usePremium } from "@/components/ui/Premium";
 import { useEffect, useState } from "react";
@@ -130,7 +130,7 @@ export default function PremiumPage() {
             all 15 products, unlimited verdict PDFs, and 2027 data the moment it exists.
           </motion.p>
           <div className="mt-6 flex flex-wrap justify-center gap-3 text-[11px] text-white/45">
-            {[[ShieldCheck, "Cancel anytime"], [Zap, "Instant unlock"], [FileDown, "PDFs included"]].map(([Icon, t]: any, i) => (
+            {([["Cancel anytime", ShieldCheck], ["Instant unlock", Zap], ["PDFs included", FileDown]] as const).map(([t, Icon], i) => (
               <span key={i} className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5"><Icon className="h-3.5 w-3.5 text-[#27F4D2]" /> {t}</span>
             ))}
           </div>
@@ -232,14 +232,14 @@ export default function PremiumPage() {
                 const ownedOne = premium || owned.includes(pr.name);
                 return (
                   <motion.div key={pr.name} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition ${ownedOne ? "border-[#8BFF6B]/40 bg-[#8BFF6B]/8" : "border-white/10 bg-white/[0.03] hover:border-[#FF8A3B]/50 hover:bg-[#FF8A3B]/8"}`}>
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition ${ownedOne ? "border-[#8BFF6B]/40 bg-[#8BFF6B]/8" : picked === pr.name ? "border-[#FFD23F]/60 bg-[#FFD23F]/10" : "border-white/10 bg-white/[0.03] hover:border-[#FF8A3B]/50 hover:bg-[#FF8A3B]/8"}`}>
                     <span className="text-[12.5px] font-semibold text-white/85">{pr.name}</span>
                     {ownedOne ? (
                       <Link href={pr.page} className="flex items-center gap-1 rounded-full bg-[#8BFF6B]/15 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#8BFF6B] transition hover:bg-[#8BFF6B]/25">
                         Open <Zap className="h-3 w-3" />
                       </Link>
                     ) : (
-                      <button onClick={() => { unlockProduct(pr.name); say(`${pr.name} unlocked — forever! All 6 steps, the verdict and PDF exports are live. Tap Open to jump straight in.`, "green"); }}
+                      <button onClick={() => { setPicked(pr.name); unlockProduct(pr.name); say(`${pr.name} unlocked — forever! All 6 steps, the verdict and PDF exports are live. Tap Open to jump straight in.`, "green"); }}
                         className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FF8A3B] to-[#FFD23F] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#0A0D12] transition hover:brightness-110 active:scale-95">
                         <Crown className="h-3 w-3" /> $4
                       </button>

@@ -13,7 +13,7 @@ import { ChartRender } from "@/components/analytics/Charts";
 import { Titbits, WhiteQuotePanel } from "@/components/ui/Tidbit";
 import { usePremium } from "@/components/ui/Premium";
 import { useAssistant } from "@/components/ui/Assistant";
-import { useSpotlight, DriverChip } from "@/components/ui/DriverSpotlight";
+import { DriverChip } from "@/components/ui/DriverSpotlight";
 
 export interface PageConfig {
   title: string;
@@ -53,7 +53,6 @@ function ProductCard({ product, accent, index }: { product: AnalyticsConfig; acc
   const { has } = usePremium();
   const owned = has(product.name);
   const { say } = useAssistant();
-  const { open } = useSpotlight();
 
   // run the real engine once with the default selection for the live preview
   const preview = useMemo(() => {
@@ -191,8 +190,6 @@ function ProductCard({ product, accent, index }: { product: AnalyticsConfig; acc
 // THE HUB STOREFRONT
 // ------------------------------------------------------------
 export default function AnalyticsPage({ config }: { config: PageConfig }) {
-  const { say } = useAssistant();
-
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
       {/* ============ HERO ============ */}

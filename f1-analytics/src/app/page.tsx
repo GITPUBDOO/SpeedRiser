@@ -8,7 +8,7 @@ import {
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
-import { DRIVERS, TEAMS, NEWS, CHAMPION, YOUNGEST_CHAMPS, driverRoundPoints, cumulative, TEAMS as T, getTeam } from "@/lib/f1data";
+import { DRIVERS, NEWS, YOUNGEST_CHAMPS, driverRoundPoints, cumulative, TEAMS as T } from "@/lib/f1data";
 import { IMG } from "@/lib/images";
 import { Titbits } from "@/components/ui/Tidbit";
 import { DriverChip, useSpotlight } from "@/components/ui/DriverSpotlight";

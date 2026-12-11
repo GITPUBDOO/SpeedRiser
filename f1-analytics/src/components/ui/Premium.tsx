@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crown, Lock, Sparkles, Check } from "lucide-react";
 import { useAssistant } from "./Assistant";
@@ -32,11 +32,16 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setState({ all: false, owned: [], ...JSON.parse(raw) });
-    } catch { /* first visit — free explorer */ }
-    setReady(true);
+    // hydrate from localStorage on the next tick so the SSR tree
+    // never cascades into a synchronous re-render
+    const t = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) setState({ all: false, owned: [], ...JSON.parse(raw) });
+      } catch { /* first visit — free explorer */ }
+      setReady(true);
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
 
   const persist = useCallback((next: PremiumState) => {
@@ -70,19 +75,19 @@ export function PremiumGate({
 }) {
   const { unlockProduct, unlockAll } = usePremium();
   const { say } = useAssistant();
-  const [nudged, setNudged] = useState(false);
+  const nudgedRef = useRef(false);
   const [bought, setBought] = useState<null | "one" | "all">(null);
 
   useEffect(() => {
-    if (locked && !nudged) {
-      setNudged(true);
+    if (locked && !nudgedRef.current) {
+      nudgedRef.current = true;
       const t = setTimeout(() => say(
         `You've just cruised through the free preview of ${productName}. The deeper laps — full steps, verdicts and PDFs — live in Premium. $4 unlocks this one forever, or $18/month unlocks the whole grid. No pressure — look around first!`,
         "pink",
       ), 2100);
       return () => clearTimeout(t);
     }
-  }, [locked, nudged, productName, say]);
+  }, [locked, productName, say]);
 
   const buyOne = () => {
     unlockProduct(productName);

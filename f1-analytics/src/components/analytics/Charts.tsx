@@ -1,37 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, Radar, PieChart, Pie, Cell,
   ScatterChart, Scatter, AreaChart, Area, Legend,
 } from "recharts";
 import type { ChartSpec, Series } from "@/lib/analytics/types";
-import { compoundColor } from "@/lib/analytics/chartTheme";
 
 // ------------------------------------------------------------
-// TWO-WAY SCROLL REPLAY
-// Charts animate when they scroll into view AND when they come
-// back up. The key only bumps on a fresh entry after a full
-// exit, so partial scrolls never jank — light and efficient.
+// SCROLL-CHART WRAPPER
+// The chart containers themselves replay on every re-entry
+// (both directions) via ChartFrame's whileInView animations —
+// no remounting of recharts trees, which breaks their
+// internal animation state.
 // ------------------------------------------------------------
-function useReplayInView(amount = 0.22) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [playKey, setPlayKey] = useState(0);
-  const inView = useInView(ref, { amount });
-  const prev = useRef(false);
-  useEffect(() => {
-    if (inView && !prev.current) setPlayKey(k => k + 1);
-    prev.current = inView;
-  }, [inView]);
-  return { ref, playKey };
-}
-
-/** replay wrapper for every recharts visual */
 function Replay({ children }: { children: React.ReactNode }) {
-  const { ref, playKey } = useReplayInView();
-  return <div ref={ref} key={playKey} className="h-full">{children}</div>;
+  return <div className="absolute inset-0">{children}</div>;
 }
 
 const axis = { stroke: "#5B6673", fontSize: 10.5, tickLine: false, axisLine: false } as const;
@@ -93,7 +78,7 @@ export function ChartFrame({ title, sub, children, note }: { title: string; sub?
           {sub && <p className="mt-1 text-[11.5px] text-white/45">{sub}</p>}
         </div>
       </div>
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className="relative min-h-[220px] flex-1">{children}</div>
       {note && (
         <motion.p
           initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: false, amount: 0.3 }} transition={{ delay: 0.35, duration: 0.6 }}
@@ -114,23 +99,26 @@ function Waves({ spec, note }: { spec: Extract<ChartSpec, { kind: "wave" }>; not
   const lastIdx = rows.length - 1;
   const gid = (s: string) => `w-${s.replace(/\W/g, "")}`;
 
-  const waveDot = (sName: string, color: string) => (props: any) => {
-    const { cx, cy, index } = props;
-    if (index !== lastIdx || cx == null) return <g key={`${sName}-d-${index}`} />;
-    return (
-      <g key={`${sName}-last`}>
-        <circle cx={cx} cy={cy} r="9" fill={color} opacity="0.18">
-          <animate attributeName="r" values="6;13;6" dur="1.8s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.35;0.05;0.35" dur="1.8s" repeatCount="indefinite" />
-        </circle>
-        <circle cx={cx} cy={cy} r="4" fill="#fff" stroke={color} strokeWidth="2.5" />
-      </g>
-    );
+  const waveDot = (sName: string, color: string) => {
+    const WaveDot = (props: { cx?: number; cy?: number; index?: number }) => {
+      const { cx, cy, index } = props;
+      if (index !== lastIdx || cx == null) return <g key={`${sName}-d-${index}`} />;
+      return (
+        <g key={`${sName}-last`}>
+          <circle cx={cx} cy={cy} r="9" fill={color} opacity="0.18">
+            <animate attributeName="r" values="6;13;6" dur="1.8s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.35;0.05;0.35" dur="1.8s" repeatCount="indefinite" />
+          </circle>
+          <circle cx={cx} cy={cy} r="4" fill="#fff" stroke={color} strokeWidth="2.5" />
+        </g>
+      );
+    };
+    return WaveDot;
   };
 
   return (
     <ChartFrame title="Wave pulse" sub={`Y: ${spec.yLabel}`} note={note}>
-      <div className="relative h-full overflow-hidden rounded-xl border border-white/5 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(77,159,255,0.05),transparent_60%)]">
+      <div className="absolute inset-0 overflow-hidden rounded-xl border border-white/5 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(77,159,255,0.05),transparent_60%)]">
         {/* moving wave backdrop */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-25"
           style={{ background: "repeating-linear-gradient(105deg, transparent 0 26px, rgba(120,170,255,0.08) 26px 28px)" }} />
@@ -152,7 +140,7 @@ function Waves({ spec, note }: { spec: Extract<ChartSpec, { kind: "wave" }>; not
               </defs>
               <CartesianGrid stroke={gridStroke} vertical={false} />
               <XAxis dataKey="x" {...axis} interval="preserveStartEnd" />
-              <YAxis {...axis} tickFormatter={fmt} width={42} />
+              <YAxis {...axis} tickFormatter={fmt} width={42} domain={["auto", "auto"]} />
               <Tooltip contentStyle={tipStyle} cursor={{ stroke: "#8892A0", strokeDasharray: "3 3" }} />
               <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 4 }} iconType="plainline" />
               {spec.series.map((s, i) => (
@@ -193,7 +181,7 @@ function Lines({ spec, note }: { spec: Extract<ChartSpec, { kind: "line" }>; not
             </defs>
             <CartesianGrid stroke={gridStroke} vertical={false} />
             <XAxis dataKey="x" {...axis} interval="preserveStartEnd" />
-            <YAxis {...axis} tickFormatter={fmt} width={42} />
+            <YAxis {...axis} tickFormatter={fmt} width={42} domain={["auto", "auto"]} />
             <Tooltip contentStyle={tipStyle} cursor={{ stroke: "#8892A0", strokeDasharray: "3 3" }} />
             <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 4 }} iconType="plainline" />
             {spec.series.map((s, i) => (
@@ -205,7 +193,7 @@ function Lines({ spec, note }: { spec: Extract<ChartSpec, { kind: "line" }>; not
           <LineChart data={rows} margin={{ top: 6, right: 6, left: -14, bottom: 0 }}>
             <CartesianGrid stroke={gridStroke} vertical={false} />
             <XAxis dataKey="x" {...axis} interval="preserveStartEnd" />
-            <YAxis {...axis} tickFormatter={fmt} width={42} />
+            <YAxis {...axis} tickFormatter={fmt} width={42} domain={["auto", "auto"]} />
             <Tooltip contentStyle={tipStyle} cursor={{ stroke: "#8892A0", strokeDasharray: "3 3" }} />
             <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 4 }} iconType="plainline" />
             {spec.series.map((s, i) => (
@@ -311,7 +299,7 @@ function DonutX({ spec, note }: { spec: Extract<ChartSpec, { kind: "donut" }>; n
   const total = spec.slices.reduce((a, s) => a + s.value, 0) || 1;
   return (
     <ChartFrame title="Distribution" sub={spec.center} note={note}>
-      <div className="relative h-full">
+      <div className="absolute inset-0">
         <Replay>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -342,7 +330,7 @@ function ScatterX({ spec, note }: { spec: Extract<ChartSpec, { kind: "scatter" }
         <ScatterChart margin={{ top: 8, right: 10, left: -12, bottom: 4 }}>
           <CartesianGrid stroke={gridStroke} />
           <XAxis dataKey="x" name={spec.xLabel} {...axis} />
-          <YAxis dataKey="y" name={spec.yLabel} {...axis} width={46} />
+          <YAxis dataKey="y" name={spec.yLabel} {...axis} width={46} domain={["auto", "auto"]} />
           <Tooltip contentStyle={tipStyle} cursor={{ strokeDasharray: "3 3" }} />
           <Scatter data={rows} animationDuration={1200}>
             {rows.map((p, i) => <Cell key={i} fill={p.color} />)}

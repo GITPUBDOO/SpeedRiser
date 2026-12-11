@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ChevronDown, Download, Sparkles, Trophy, Check, ChevronRight, Flag, Lock,
+  ChevronDown, Download, Sparkles, Trophy, Check, ChevronRight, Flag, Lock, Crosshair,
 } from "lucide-react";
 import { DRIVERS, ROUNDS, TEAMS, COMPOUND_COLORS, getDriver, getTeam } from "@/lib/f1data";
 import { BADGE_COLORS, type AnalyticsConfig, type Selection, type VerdictDef } from "@/lib/analytics/types";
@@ -264,6 +264,13 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
 
   const selText = (code: string) => DRIVERS.some(d => d.code === code) ? getDriver(code).name : TEAMS.some(t => t.code === code) ? getTeam(code).name : code;
 
+  // live run summary — what the engine is currently scanning
+  const runSummary = config.choosers.flatMap(ch => {
+    const v = sel[ch.key];
+    const vals = v === undefined ? [] : Array.isArray(v) ? v : [v as string];
+    return vals.map(x => ch.kind === "race" ? (ROUNDS.find(r => r.id === x)?.name ?? x) : selText(x));
+  }).join("  ·  ");
+
   return (
     <div className="space-y-8">
       {/* tool header */}
@@ -297,6 +304,24 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
       </div>
 
       <Chooser config={config} sel={sel} setSel={setSel} />
+
+      {/* live scan strip — what the engine is chewing on right now */}
+      <motion.div
+        key={runSummary}
+        initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+        className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0C1119]/80 px-4 py-2.5 backdrop-blur">
+        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#27F4D2]">
+          <Crosshair className="h-3.5 w-3.5" /> scanning
+        </span>
+        <span className="font-mono text-[11.5px] text-white/70">{runSummary}</span>
+        <span className="ml-auto flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-white/35">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#27F4D2] opacity-70" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#27F4D2]" />
+          </span>
+          recalculates live
+        </span>
+      </motion.div>
 
       {/* step jump chips */}
       <div className="flex flex-wrap items-center gap-2">
