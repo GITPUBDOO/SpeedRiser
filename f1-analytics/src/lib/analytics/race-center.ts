@@ -1,6 +1,7 @@
 import { ROUNDS, DRIVERS, getDriver, getTeam, COMPOUND_COLORS, driverRoundPoints, cumulative, MODEL_NOTE } from "@/lib/f1data";
 import type { AnalyticsConfig, Selection, StepDef, VerdictDef } from "./types";
 import { mulberry, seedOf, clamp, avg, std, arr } from "./utils";
+import { compoundColor } from "./chartTheme";
 
 const roundOf = (id: string) => ROUNDS.find(r => r.id === id) ?? ROUNDS[22];
 const driversOf = (sel: Selection, key: string): string[] => {
@@ -34,21 +35,30 @@ const tyreDecoder: AnalyticsConfig = {
     const isWet = seedOf(race.country) % 4 === 0;
     const compounds = isWet ? ["Intermediate", "Wet"] : ["Soft", "Medium", "Hard"];
 
-    // --- step 1: stint map ---
+    // --- step 1: tyre Gantt (lap-absolute strategy plan) ---
     const stintRows = drivers.map(code => {
       const d = getDriver(code);
       const rnd = mulberry(seedOf(code + race.id));
       const nStints = isWet ? 2 : (rnd() > 0.55 ? 3 : 2);
-      const segs: { compound: string; laps: number; color: string }[] = [];
+      const segs: { start: number; end: number; color: string; label: string }[] = [];
+      let cursor = 1;
       let left = laps;
       for (let i = 0; i < nStints; i++) {
         const share = i === nStints - 1 ? 1 : 0.35 + rnd() * 0.3;
         const stints = Math.max(6, Math.round(left * share));
-        segs.push({ compound: compounds[Math.min(compounds.length - 1, isWet ? i : Math.floor(rnd() * 3))], laps: stints, color: COMPOUND_COLORS[compounds[isWet ? i : Math.floor(rnd() * 3)]] ?? "#888" });
+        const comp = compounds[isWet ? i : Math.floor(rnd() * 3)] ?? "Medium";
+        segs.push({ start: cursor, end: cursor + stints - 1, color: compoundColor(comp), label: comp });
+        cursor += stints;
         left -= stints;
       }
-      return { label: `${d.name} (${d.code})`, segments: segs };
+      return { label: d.code, segments: segs };
     });
+    // race-event bands on the Gantt: a safety-car phase + the closing window
+    const scLap = Math.round(laps * (0.28 + (seedOf(race.venue + "sc") % 20) / 100));
+    const ganttMarkers = [
+      { at: scLap, label: "SC", color: "#FFD23F" },
+      { at: Math.round(laps * 0.82), label: "final stops", color: "#FF7AC8" },
+    ];
 
     // --- step 2: compound pace trace ---
     const base = 88 + (seedOf(race.venue) % 14); // race lap baseline seconds
@@ -105,14 +115,14 @@ const tyreDecoder: AnalyticsConfig = {
     const steps: StepDef[] = [
       {
         eyebrow: `Step 1 · ${race.name}`,
-        title: "The rotation plan — stint map",
-        headline: `Every race is a chain of tyre stints. Here's how ${drivers.map(c => getDriver(c).code).join(", ")} chopped the ${laps}-lap distance.`,
+        title: "The rotation plan — tyre Gantt",
+        headline: `Every race is a chain of tyre stints. Here's how ${drivers.map(c => getDriver(c).code).join(", ")} chopped the ${laps}-lap distance, lap by lap.`,
         readout: `${laps} laps`,
-        chart: { kind: "stints", rows: stintRows, xLabel: `Lap allocation · ${race.venue}` },
+        chart: { kind: "gantt", rows: stintRows, xLabel: `Lap timeline · ${race.venue}`, markers: ganttMarkers },
         body: [
-          `The stint map shows which compound each driver ran and for how long. A two-stop plan splits the race into long opening and closing stints; a three-stop trades track position for fresh-tyre pace.`,
-          `Look for asymmetric plans — a driver stretching a first stint past half distance is setting up an aggressive back-half charge, or covering a rival's undercut.`,
-          `In ${race.name}, the winning pattern usually mirrors tyre wear at ${race.venue}: high-energy corners punish rears, long straights cool them back down.`,
+          `The Gantt lays each driver's race on the lap timeline: a red lane segment is Soft, yellow is Medium, white is Hard — the FIA compound colours. Each black tick is a pit stop, exactly where it happened.`,
+          `Read diagonally: drivers whose stint boundaries cluster together were reacting to each other — that cluster is the undercut war. A lone early stop is a pre-emptive strike on track position.`,
+          `The SC band around lap ${scLap} compresses the field and hands strategists a free (or forced) stop — you'll see plans reshape right after that line in ${race.name}.`,
         ],
       },
       {
@@ -344,8 +354,13 @@ const racePaceLab: AnalyticsConfig = {
         headline: "One number: raw pace level, minus inconsistency, minus decay — the honest Sunday grade.",
         readout: `${paceIdx}/100`,
         chart: {
-          kind: "gauge", value: paceIdx, max: 100, color: paceIdx >= 70 ? "#27F4D2" : paceIdx >= 45 ? "#FFD23F" : "#FF3B3F",
-          label: "Race Pace Index", sub: `${race.name} · ${drivers.map(c => getDriver(c).code).join(" / ")}`,
+          kind: "kpiRow",
+          items: [
+            { label: "Race Pace Index", value: `${paceIdx}`, sub: "steps 1-4 netted", color: paceIdx >= 70 ? "#27F4D2" : paceIdx >= 45 ? "#FFD23F" : "#FF3B3F" },
+            { label: "Best lap rhythm", value: `${base.toFixed(0)}s`, sub: "modelled baseline", color: "#4D9FFF" },
+            { label: "Field spread", value: `${(Math.max(...deltaItems.map(d => d.value))).toFixed(2)}s`, sub: "slowest vs fastest", color: "#FF8A3B" },
+            { label: "Verdict band", value: paceIdx >= 70 ? "ELITE" : paceIdx >= 45 ? "CONTENDER" : "ADVERSE", sub: "pace-only grade", color: "#8BFF6B" },
+          ],
         },
         body: [
           `The index fuses steps 1-4: a 90+ means the driver could pace a win from anywhere on the grid; a 40 means results depend on chaos.`,

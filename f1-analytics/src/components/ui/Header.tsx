@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Mail, User, Crown, Flag, Home, CalendarDays, Gauge, Activity, Swords, Wrench, Newspaper } from "lucide-react";
+import { ChevronDown, Mail, User, Crown, Flag, Home, CalendarDays, Gauge, Activity, Swords, Wrench, Newspaper, FlaskConical } from "lucide-react";
 
 const SECTIONS = [
   { href: "/race-center", label: "Race Center", icon: Flag, desc: "Tyres, pace & overtaking", color: "#E10600" },
@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: "/cars-garage", label: "Car's Garage", icon: Wrench, desc: "Aero, power & setup", color: "#4D9FFF" },
   { href: "/season-pulse", label: "Season Pulse", icon: Gauge, desc: "Title races & momentum", color: "#FF8A3B" },
   { href: "/race-calendar", label: "Race Calendar", icon: CalendarDays, desc: "2026 reviewed · 2027 wired", color: "#FF7AC8" },
+  { href: "/data-lab", label: "Data Lab", icon: FlaskConical, desc: "Feed raw data · watch it reason", color: "#B29BFF" },
 ];
 
 function Logo() {

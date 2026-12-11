@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CalendarDays, Compass, Sparkles, History, Rocket } from "lucide-react";
 import { RACES_2026, SEASON_2026_INTRO, SEASON_2027, SEASON_2027_INTRO } from "@/lib/calendar";
 import { RaceCard, FutureRaceCard } from "@/components/calendar/RaceAccordion";
-import { TidbitPanel } from "@/components/ui/Tidbit";
+import { Titbits } from "@/components/ui/Tidbit";
 import { useAssistant } from "@/components/ui/Assistant";
 import { useEffect } from "react";
 
@@ -127,7 +127,7 @@ export default function RaceCalendarPage() {
                 {RACES_2026.map(r => <RaceCard key={r.id} race={r} />)}
               </div>
               <div className="mt-10">
-                <TidbitPanel facts={CALENDAR_FACTS[0]} accent="#FF7AC8" label="Calendar tidbit" />
+                <Titbits facts={CALENDAR_FACTS[0]} accent="#FF7AC8" label="Calendar Titbits" />
               </div>
             </>
           ) : (
@@ -136,7 +136,7 @@ export default function RaceCalendarPage() {
                 {SEASON_2027.map(s => <FutureRaceCard key={s.id} slot={s} />)}
               </div>
               <div className="mt-10">
-                <TidbitPanel facts={CALENDAR_FACTS[1]} accent="#27F4D2" label="Future-wired tidbit" />
+                <Titbits facts={CALENDAR_FACTS[1]} accent="#27F4D2" label="Future-wired Titbits" />
               </div>
             </>
           )}

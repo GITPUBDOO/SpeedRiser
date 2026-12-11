@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Unbounded, Josefin_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/ui/Header";
@@ -22,15 +23,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         <div className="speedrise-bg" />
         <div className="speedrise-grid" />
-        <AssistantProvider>
-          <PremiumProvider>
-            <SpotlightProvider>
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </SpotlightProvider>
-          </PremiumProvider>
-        </AssistantProvider>
+        <Suspense>
+          <AssistantProvider>
+            <PremiumProvider>
+              <SpotlightProvider>
+                <Header />
+                <main className="flex-1">{children}</main>
+                <Footer />
+              </SpotlightProvider>
+            </PremiumProvider>
+          </AssistantProvider>
+        </Suspense>
       </body>
     </html>
   );

@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Trophy, Flag, Newspaper, ChevronRight, Sparkles, Activity, Swords, Wrench, Gauge, CalendarDays, Crown, ArrowUpRight, Zap,
+  Trophy, Flag, Newspaper, ChevronRight, Sparkles, Activity, Swords, Wrench, Gauge, CalendarDays, Crown, ArrowUpRight, Zap, Users, FlaskConical,
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import { DRIVERS, TEAMS, NEWS, CHAMPION, YOUNGEST_CHAMPS, driverRoundPoints, cumulative, TEAMS as T, getTeam } from "@/lib/f1data";
 import { IMG } from "@/lib/images";
-import { TidbitPanel } from "@/components/ui/Tidbit";
+import { Titbits } from "@/components/ui/Tidbit";
 import { DriverChip, useSpotlight } from "@/components/ui/DriverSpotlight";
 import { useAssistant } from "@/components/ui/Assistant";
 
@@ -23,6 +23,7 @@ const PAGES = [
   { href: "/cars-garage", icon: Wrench, name: "Car's Garage", desc: "Aero Lab, Power Gauge & Setup Matrix", color: "#4D9FFF" },
   { href: "/season-pulse", icon: Gauge, name: "Season Pulse", desc: "Title Tracker, Momentum Forecast & Points Pyramid", color: "#FF8A3B" },
   { href: "/race-calendar", icon: CalendarDays, name: "Race Calendar", desc: "All 23 rounds reviewed · 2027 wired & ready", color: "#FF7AC8" },
+  { href: "/data-lab", icon: FlaskConical, name: "Data Lab", desc: "Feed raw race data · watch the engine reason", color: "#B29BFF" },
 ];
 
 const TICKER = [
@@ -190,7 +191,7 @@ export default function Home() {
         </motion.div>
       </section>
 
-      <div className="mt-8"><TidbitPanel accent="#FFD23F" label="Season tidbit" facts={["The 2026 season was planned for 24 rounds — the Saudi Arabian GP was cancelled, leaving 23 chapters of history.", "Bahrain's Grand Prix found a new home at Sepang, Malaysia — giving the circuit its first F1 race since 2017.", "Madrid replaced Barcelona as Spain's host city in 2026, on a brand-new street circuit."]} /></div>
+      <div className="mt-8"><Titbits accent="#FFD23F" label="Season Titbits" facts={["The 2026 season was planned for 24 rounds — the Saudi Arabian GP was cancelled, leaving 23 chapters of history.", "Bahrain's Grand Prix found a new home at Sepang, Malaysia — giving the circuit its first F1 race since 2017.", "Madrid replaced Barcelona as Spain's host city in 2026, on a brand-new street circuit."]} /></div>
 
       {/* ================= STANDINGS ================= */}
       <section className="mt-10 grid gap-4 lg:grid-cols-2">
@@ -287,7 +288,7 @@ export default function Home() {
       {/* ================= NEWSROOM ================= */}
       <section className="mt-14">
         <div className="flex items-center gap-3">
-          <Newspaper className="h-4.5 w-4.5 text-[#E10600]" />
+          <Newspaper className="h-5 w-5 text-[#E10600]" />
           <h2 className="font-display text-[18px] font-black uppercase tracking-[0.18em] text-white">The Newsroom</h2>
           <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
           <span className="font-head text-[11px] font-bold uppercase tracking-widest text-white/35">latest from the paddock</span>
@@ -363,6 +364,49 @@ export default function Home() {
           ))}
         </div>
       </motion.section>
+
+      {/* ================= MEET THE DRIVERS ================= */}
+      <section className="mt-14">
+        <div className="flex items-center gap-3">
+          <Users className="h-5 w-5 text-[#27F4D2]" />
+          <h2 className="font-display text-[18px] font-black uppercase tracking-[0.18em] text-white">Meet the drivers</h2>
+          <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+          <span className="text-[10.5px] uppercase tracking-[0.2em] text-white/35">click a portrait · glassy dossier opens</span>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {DRIVERS.slice(0, 10).map((d, i) => {
+            const photo = IMG.drivers[d.code];
+            return (
+              <motion.button key={d.code} onClick={() => open(d.code)}
+                initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.25 }}
+                transition={{ delay: i * 0.05, duration: 0.5 }}
+                className="lift group relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 text-left"
+                style={{ background: photo ? undefined : `linear-gradient(165deg, ${d.color}33, #0A1120 78%)`, boxShadow: `0 12px 34px rgba(3,8,18,0.55)` }}>
+                {photo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt={d.name} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.06]" />
+                )}
+                <span className={`absolute inset-0 transition ${photo ? "bg-gradient-to-t from-[#060B16] via-[#060B16]/25 to-transparent" : ""}`} />
+                <span className="absolute right-2.5 top-2.5 rounded-lg px-1.5 py-0.5 font-mono text-[10px] font-bold text-black" style={{ background: d.color }}>
+                  {d.num ?? "--"}
+                </span>
+                <span className="absolute bottom-0 left-0 right-0 p-3">
+                  <span className="block font-head text-[13.5px] font-bold leading-tight text-white">
+                    {d.name.split(" ").slice(-1)[0]}
+                  </span>
+                  <span className="mt-0.5 block text-[9.5px] uppercase tracking-[0.14em] text-white/50">
+                    P{d.pos} · {d.teamCode} · {d.points} pts
+                  </span>
+                  <span className="mt-1.5 flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.2em] opacity-0 transition group-hover:opacity-100" style={{ color: d.color }}>
+                    open dossier <ChevronRight className="h-2.5 w-2.5" />
+                  </span>
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* ================= CTA ================= */}
       <motion.section {...fadeUp} className="relative mt-12 overflow-hidden rounded-[28px] border border-[#FFD23F]/25"

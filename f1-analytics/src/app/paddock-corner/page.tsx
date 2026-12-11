@@ -2,7 +2,7 @@
 
 import AnalyticsPage, { type PageConfig } from "@/components/analytics/AnalyticsPage";
 import { PADDOCK_CORNER } from "@/lib/analytics/paddock-corner";
-import { IMG } from "@/lib/images";
+import { IMG, QUOTES } from "@/lib/images";
 
 const config: PageConfig = {
   title: "Paddock Corner",
@@ -17,6 +17,14 @@ const config: PageConfig = {
     "Export the verdict PDF as your team's end-of-season report card.",
   ],
   modules: PADDOCK_CORNER,
+  quote: {
+    photo: IMG.pit,
+    quote: QUOTES.VER.text,
+    who: "Max Verstappen",
+    where: QUOTES.VER.where,
+    chip: "Paddock voice",
+    drivers: ["VER", "HAD"],
+  },
   facts: [
     [
       "A modern F1 team designs, builds and re-tests a car across the season — some parts live for one weekend only.",

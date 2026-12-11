@@ -2,7 +2,7 @@
 
 import AnalyticsPage, { type PageConfig } from "@/components/analytics/AnalyticsPage";
 import { CARS_GARAGE } from "@/lib/analytics/cars-garage";
-import { IMG } from "@/lib/images";
+import { IMG, QUOTES } from "@/lib/images";
 
 const config: PageConfig = {
   title: "Car's Garage",
@@ -17,6 +17,14 @@ const config: PageConfig = {
     "Finish at the verdict gauge — the engineering report card for your selection.",
   ],
   modules: CARS_GARAGE,
+  quote: {
+    photo: IMG.pitAlt,
+    quote: QUOTES.RUS.text,
+    who: "George Russell",
+    where: QUOTES.RUS.where,
+    chip: "Garage voice",
+    drivers: ["RUS", "PIA"],
+  },
   facts: [
     [
       "At 300 km/h, an F1 car generates more downforce than its own weight — it could theoretically drive upside down in a tunnel.",

@@ -29,6 +29,7 @@ export type ChartSpec =
   | { kind: "scatter"; points: { x: number; y: number; label: string; color: string }[]; xLabel: string; yLabel: string }
   | { kind: "gauge"; value: number; max: number; label: string; color: string; sub?: string }
   | { kind: "stints"; rows: { label: string; segments: { compound: string; laps: number; color: string }[] }[]; xLabel: string }
+  | { kind: "gantt"; rows: { label: string; segments: { start: number; end: number; color: string; label?: string }[] }[]; xLabel: string; markers?: { at: number; label: string; color?: string }[] }
   | { kind: "kpiRow"; items: { label: string; value: string; sub?: string; color?: string }[] };
 
 export interface StepDef {

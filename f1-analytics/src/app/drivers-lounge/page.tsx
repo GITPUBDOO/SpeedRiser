@@ -2,7 +2,7 @@
 
 import AnalyticsPage, { type PageConfig } from "@/components/analytics/AnalyticsPage";
 import { DRIVERS_LOUNGE } from "@/lib/analytics/drivers-lounge";
-import { IMG } from "@/lib/images";
+import { IMG, QUOTES } from "@/lib/images";
 
 const config: PageConfig = {
   title: "Driver's Lounge",
@@ -17,6 +17,14 @@ const config: PageConfig = {
     "Tap any driver chip (like ANT or VER) anywhere on the platform to open their spotlight card.",
   ],
   modules: DRIVERS_LOUNGE,
+  quote: {
+    photo: IMG.heroWide,
+    quote: QUOTES.LEC.text,
+    who: "Charles Leclerc",
+    where: QUOTES.LEC.where,
+    chip: "Lounge voice",
+    drivers: ["LEC", "HAM"],
+  },
   facts: [
     [
       "A driver reacts to overtakes in about 0.2 seconds — an F1 reflex is a physiological superpower.",

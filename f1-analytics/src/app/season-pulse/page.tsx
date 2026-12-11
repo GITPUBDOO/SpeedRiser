@@ -2,7 +2,7 @@
 
 import AnalyticsPage, { type PageConfig } from "@/components/analytics/AnalyticsPage";
 import { SEASON_PULSE } from "@/lib/analytics/season-pulse";
-import { IMG } from "@/lib/images";
+import { IMG, QUOTES } from "@/lib/images";
 
 const config: PageConfig = {
   title: "Season Pulse",
@@ -17,6 +17,14 @@ const config: PageConfig = {
     "Decompose campaigns in Points Pyramid, then export premium PDFs of your favourite verdicts.",
   ],
   modules: SEASON_PULSE,
+  quote: {
+    photo: IMG.heroTall,
+    quote: QUOTES.NOR.text,
+    who: "Lando Norris",
+    where: QUOTES.NOR.where,
+    chip: "Season voice",
+    drivers: ["NOR", "PIA"],
+  },
   facts: [
     [
       "Antonelli clinched the 2026 title with four rounds to spare — a dominance margin in an era built for close racing.",

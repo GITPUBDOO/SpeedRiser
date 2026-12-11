@@ -2,7 +2,7 @@
 
 import AnalyticsPage, { type PageConfig } from "@/components/analytics/AnalyticsPage";
 import { RACE_CENTER } from "@/lib/analytics/race-center";
-import { IMG } from "@/lib/images";
+import { IMG, QUOTES } from "@/lib/images";
 
 const config: PageConfig = {
   title: "Race Center",
@@ -17,6 +17,14 @@ const config: PageConfig = {
     "Happy with the verdict? Export it as a premium PDF report for your collection.",
   ],
   modules: RACE_CENTER,
+  quote: {
+    photo: IMG.battle,
+    quote: QUOTES.ANT.text,
+    who: "Kimi Antonelli",
+    where: QUOTES.ANT.where,
+    chip: "World Champion",
+    drivers: ["ANT", "RUS"],
+  },
   facts: [
     [
       "F1 tyres are designed to deliberately degrade — grip peaks for a handful of laps, then surrenders by design.",

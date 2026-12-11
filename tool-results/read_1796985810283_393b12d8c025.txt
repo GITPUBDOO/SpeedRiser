@@ -1,0 +1,397 @@
+     1→"use client";
+     2→
+     3→import Link from "next/link";
+     4→import { motion } from "framer-motion";
+     5→import {
+     6→  Trophy, Flag, Newspaper, ChevronRight, Sparkles, Activity, Swords, Wrench, Gauge, CalendarDays, Crown, ArrowUpRight, Zap,
+     7→} from "lucide-react";
+     8→import {
+     9→  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+    10→} from "recharts";
+    11→import { DRIVERS, TEAMS, NEWS, CHAMPION, YOUNGEST_CHAMPS, driverRoundPoints, cumulative, TEAMS as T, getTeam } from "@/lib/f1data";
+    12→import { IMG } from "@/lib/images";
+    13→import { TidbitPanel } from "@/components/ui/Tidbit";
+    14→import { DriverChip, useSpotlight } from "@/components/ui/DriverSpotlight";
+    15→import { useAssistant } from "@/components/ui/Assistant";
+    16→
+    17→const fadeUp = { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-40px" }, transition: { duration: 0.6, ease: "easeOut" as const } };
+    18→
+    19→const PAGES = [
+    20→  { href: "/race-center", icon: Flag, name: "Race Center", desc: "Tyre Decoder, Race Pace Lab & Overtake Radar", color: "#E10600" },
+    21→  { href: "/paddock-corner", icon: Activity, name: "Paddock Corner", desc: "Form Cycles, Development War & Points Efficiency", color: "#FFD23F" },
+    22→  { href: "/drivers-lounge", icon: Swords, name: "Driver's Lounge", desc: "DNA Print, Qualifying Mastery & Team-mate Duels", color: "#27F4D2" },
+    23→  { href: "/cars-garage", icon: Wrench, name: "Car's Garage", desc: "Aero Lab, Power Gauge & Setup Matrix", color: "#4D9FFF" },
+    24→  { href: "/season-pulse", icon: Gauge, name: "Season Pulse", desc: "Title Tracker, Momentum Forecast & Points Pyramid", color: "#FF8A3B" },
+    25→  { href: "/race-calendar", icon: CalendarDays, name: "Race Calendar", desc: "All 23 rounds reviewed · 2027 wired & ready", color: "#FF7AC8" },
+    26→];
+    27→
+    28→const TICKER = [
+    29→  "🏆 ANTONELLI — YOUNGEST WORLD CHAMPION EVER AT 20Y 68D", "🥇 10 WINS · 18 PODIUMS · 7 POLES",
+    30→  "🏎 MERCEDES — 9TH CONSTRUCTORS' TITLE, 736 PTS", "🔥 VERSTAPPEN RUNNER-UP WITH 5 WINS",
+    31→  "🇮🇹 FIRST ITALIAN CHAMPION SINCE ASCARI 1953", "🇲🇽 CROWN SEALED IN MEXICO CITY, 4 ROUNDS EARLY",
+    32→  "⏱ 485–484: RED BULL EDGES MCLAREN BY ONE POINT", "🌟 HADJAR TOPS POST-SEASON TEST",
+    33→];
+    34→
+    35→export default function Home() {
+    36→  const { say } = useAssistant();
+    37→  const { open } = useSpotlight();
+    38→
+    39→  // championship curve data
+    40→  const curveData = ["ANT", "VER", "RUS", "NOR"].map(code => {
+    41→    const d = DRIVERS.find(x => x.code === code)!;
+    42→    return { name: d.code, color: d.color, points: cumulative(driverRoundPoints(code)) };
+    43→  });
+    44→  const rows = curveData[0].points.map((_, i) => {
+    45→    const row: Record<string, number | string> = { x: `R${i + 1}` };
+    46→    curveData.forEach(s => (row[s.name] = s.points[i]));
+    47→    return row;
+    48→  });
+    49→
+    50→  const maxTeam = T[0].points;
+    51→
+    52→  return (
+    53→    <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
+    54→      {/* ================= TICKER ================= */}
+    55→      <div className="relative -mx-4 overflow-hidden border-y border-white/8 bg-[#0A1120]/70 py-2.5 sm:-mx-6">
+    56→        <div className="anim-ticker flex w-max gap-10 whitespace-nowrap">
+    57→          {[...TICKER, ...TICKER].map((t, i) => (
+    58→            <span key={i} className="font-head text-[12px] font-bold tracking-[0.14em] text-white/55">{t}</span>
+    59→          ))}
+    60→        </div>
+    61→        <span className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#070C18] to-transparent" />
+    62→        <span className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#070C18] to-transparent" />
+    63→      </div>
+    64→
+    65→      {/* ================= HERO ================= */}
+    66→      <section className="relative mt-8 overflow-hidden rounded-[28px] border border-white/10 lg:grid lg:grid-cols-5"
+    67→        style={{ background: "linear-gradient(120deg, rgba(13,21,38,0.97) 0%, rgba(7,12,24,0.99) 100%)" }}>
+    68→        <motion.span className="pointer-events-none absolute -left-32 top-1/3 h-96 w-96 rounded-full blur-3xl"
+    69→          style={{ background: "radial-gradient(circle, rgba(225,6,0,0.18), transparent 70%)" }}
+    70→          animate={{ scale: [1, 1.3, 1], opacity: [0.45, 0.85, 0.45] }} transition={{ duration: 5.5, repeat: Infinity }} />
+    71→        <motion.span className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full blur-3xl"
+    72→          style={{ background: "radial-gradient(circle, rgba(39,244,210,0.13), transparent 70%)" }}
+    73→          animate={{ scale: [1.15, 1, 1.15], opacity: [0.4, 0.75, 0.4] }} transition={{ duration: 6.5, repeat: Infinity }} />
+    74→
+    75→        <div className="relative p-6 sm:p-10 lg:col-span-3">
+    76→          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+    77→            className="flex flex-wrap items-center gap-2">
+    78→            <span className="rounded-full bg-[#E10600]/15 border border-[#E10600]/40 px-3 py-1 font-head text-[10px] font-black uppercase tracking-[0.24em] text-[#FF6B62]">F1 2026 decoded</span>
+    79→            <span className="rounded-full bg-[#FFD23F]/12 border border-[#FFD23F]/35 px-3 py-1 font-head text-[10px] font-black uppercase tracking-[0.24em] text-[#FFD23F]">15 analytics products</span>
+    80→            <span className="rounded-full bg-[#27F4D2]/12 border border-[#27F4D2]/35 px-3 py-1 font-head text-[10px] font-black uppercase tracking-[0.24em] text-[#27F4D2]">AI companion VELO</span>
+    81→          </motion.div>
+    82→
+    83→          <motion.h1 initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}
+    84→            className="mt-5 font-display text-[36px] font-black leading-[1.02] tracking-tight text-white sm:text-[58px]">
+    85→            The 2026 season,<br /><span className="text-gradient">beautifully decoded.</span>
+    86→          </motion.h1>
+    87→
+    88→          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+    89→            className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/60">
+    90→            SPEEDRISE turns Formula 1 into living analytics: five deep-dive pages, fifteen animated products,
+    91→            a 23-race story calendar and a newsroom — all interactive, all gorgeous, all about the season that
+    92→            crowned the youngest champion in history.
+    93→          </motion.p>
+    94→
+    95→          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }}
+    96→            className="mt-7 flex flex-wrap gap-3">
+    97→            <Link href="/race-center" className="sweep group flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E10600] to-[#FF4D42] px-6 py-3.5 font-head text-[14px] font-black uppercase tracking-wider text-white shadow-[0_10px_34px_rgba(225,6,0,0.4)] transition hover:shadow-[0_10px_44px_rgba(225,6,0,0.6)]">
+    98→              Start with Tyre Decoder <ArrowUpRight className="h-4 w-4 transition group-hover:rotate-45" />
+    99→            </Link>
+   100→            <Link href="/race-calendar" className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3.5 font-head text-[14px] font-bold uppercase tracking-wider text-white/85 transition hover:border-[#27F4D2]/50 hover:text-white">
+   101→              <CalendarDays className="h-4 w-4 text-[#27F4D2]" /> 23-race calendar
+   102→            </Link>
+   103→          </motion.div>
+   104→
+   105→          {/* champion card */}
+   106→          <motion.button initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
+   107→            onClick={() => open("ANT")}
+   108→            className="glass mt-8 flex w-full max-w-lg items-center gap-4 rounded-3xl p-4 text-left transition hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(39,244,210,0.15)]">
+   109→            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#27F4D2]/40">
+   110→              {/* eslint-disable-next-line @next/next/no-img-element */}
+   111→              <img src={IMG.drivers.ANT} alt="Antonelli" className="h-full w-full object-cover object-top" />
+   112→            </span>
+   113→            <span className="min-w-0 flex-1">
+   114→              <span className="flex items-center gap-1.5 font-head text-[10px] font-black uppercase tracking-[0.22em] text-[#FFD23F]">
+   115→                <Trophy className="h-3 w-3" /> 2026 World Champion
+   116→              </span>
+   117→              <span className="mt-0.5 block font-display text-[17px] font-black text-white">Kimi Antonelli <span className="text-[#27F4D2]">· 427 pts</span></span>
+   118→              <span className="mt-0.5 block text-[11px] text-white/45">Youngest ever at 20y 68d · first Italian since 1953 · tap to meet him</span>
+   119→            </span>
+   120→            <ChevronRight className="h-4 w-4 shrink-0 text-white/30" />
+   121→          </motion.button>
+   122→        </div>
+   123→
+   124→        <div className="relative min-h-[300px] lg:col-span-2">
+   125→          {/* eslint-disable-next-line @next/next/no-img-element */}
+   126→          <img src={IMG.heroTall} alt="Formula 1 at speed" className="absolute inset-0 h-full w-full object-cover" />
+   127→          <span className="absolute inset-0 bg-gradient-to-r from-[#070C18] via-transparent to-transparent opacity-90" />
+   128→          <motion.div initial={{ opacity: 0, scale: 0.8, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.7, type: "spring", stiffness: 120 }}
+   129→            className="glass-gold absolute bottom-5 right-5 rounded-2xl px-4 py-3">
+   130→            <p className="font-mono text-[22px] font-bold leading-none text-[#FFD23F]">427</p>
+   131→            <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-white/60">points of history</p>
+   132→          </motion.div>
+   133→        </div>
+   134→      </section>
+   135→
+   136→      {/* ================= KPI DASHBOARD ================= */}
+   137→      <section className="mt-12">
+   138→        <div className="flex items-center gap-3">
+   139→          <h2 className="font-display text-[18px] font-black uppercase tracking-[0.18em] text-white">Season Dashboard</h2>
+   140→          <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+   141→          <span className="font-head text-[11px] font-bold uppercase tracking-widest text-white/35">official 2026 figures</span>
+   142→        </div>
+   143→
+   144→        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+   145→          {[
+   146→            { l: "World Champion", v: "ANT", s: "20y 68d — youngest ever", c: "#27F4D2", icon: Trophy },
+   147→            { l: "Constructors'", v: "MER 736", s: "9th title · sealed in Brazil", c: "#FFD23F", icon: Crown },
+   148→            { l: "Races", v: "23", s: "of 24 — Saudi cancelled", c: "#E10600", icon: Flag },
+   149→            { l: "Closest fight", v: "485–484", s: "Red Bull vs McLaren, P3", c: "#4D9FFF", icon: Zap },
+   150→          ].map((k, i) => (
+   151→            <motion.div key={k.l} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.08 }}
+   152→              className="lift glass relative overflow-hidden rounded-2xl p-4">
+   153→              <span className="absolute right-3 top-3 h-2 w-2 rounded-full" style={{ background: k.c, boxShadow: `0 0 10px ${k.c}` }} />
+   154→              <k.icon className="h-4 w-4" style={{ color: k.c }} />
+   155→              <p className="mt-2.5 font-mono text-[19px] font-bold leading-none text-white">{k.v}</p>
+   156→              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">{k.l}</p>
+   157→              <p className="mt-0.5 text-[10.5px] text-white/45">{k.s}</p>
+   158→            </motion.div>
+   159→          ))}
+   160→        </div>
+   161→
+   162→        {/* title curve chart */}
+   163→        <motion.div {...fadeUp} className="mt-4 rounded-3xl border border-white/10 bg-[#0B1220]/85 p-4 sm:p-6">
+   164→          <div className="flex flex-wrap items-baseline justify-between gap-2">
+   165→            <h3 className="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/90">The title race, round by round</h3>
+   166→            <p className="text-[10.5px] text-white/35">modelled from official totals</p>
+   167→          </div>
+   168→          <div className="mt-3 h-64">
+   169→            <ResponsiveContainer width="100%" height="100%">
+   170→              <AreaChart data={rows} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
+   171→                <defs>
+   172→                  {curveData.map((s, i) => (
+   173→                    <linearGradient key={s.name} id={`hg${i}`} x1="0" y1="0" x2="0" y2="1">
+   174→                      <stop offset="0%" stopColor={s.color} stopOpacity={0.42} />
+   175→                      <stop offset="100%" stopColor={s.color} stopOpacity={0.02} />
+   176→                    </linearGradient>
+   177→                  ))}
+   178→                </defs>
+   179→                <CartesianGrid stroke="rgba(120,133,150,0.14)" vertical={false} />
+   180→                <XAxis dataKey="x" stroke="#5B6673" fontSize={10} tickLine={false} axisLine={false} interval={4} />
+   181→                <YAxis stroke="#5B6673" fontSize={10} tickLine={false} axisLine={false} />
+   182→                <Tooltip contentStyle={{ background: "rgba(10,14,20,0.94)", border: "1px solid rgba(120,133,150,0.35)", borderRadius: 10, fontSize: 12 }} />
+   183→                <Legend wrapperStyle={{ fontSize: 11.5 }} iconType="plainline" />
+   184→                {curveData.map((s, i) => (
+   185→                  <Area key={s.name} type="monotone" dataKey={s.name} stroke={s.color} strokeWidth={2.4} fill={`url(#hg${i})`} animationDuration={1600} dot={false} />
+   186→                ))}
+   187→              </AreaChart>
+   188→            </ResponsiveContainer>
+   189→          </div>
+   190→        </motion.div>
+   191→      </section>
+   192→
+   193→      <div className="mt-8"><TidbitPanel accent="#FFD23F" label="Season tidbit" facts={["The 2026 season was planned for 24 rounds — the Saudi Arabian GP was cancelled, leaving 23 chapters of history.", "Bahrain's Grand Prix found a new home at Sepang, Malaysia — giving the circuit its first F1 race since 2017.", "Madrid replaced Barcelona as Spain's host city in 2026, on a brand-new street circuit."]} /></div>
+   194→
+   195→      {/* ================= STANDINGS ================= */}
+   196→      <section className="mt-10 grid gap-4 lg:grid-cols-2">
+   197→        {/* drivers */}
+   198→        <motion.div {...fadeUp} className="rounded-3xl border border-white/10 bg-[#0B1220]/85 p-5 sm:p-6">
+   199→          <div className="flex items-center justify-between">
+   200→            <h3 className="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/90">Drivers&apos; Championship · top 10</h3>
+   201→            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-widest text-white/40">tap a driver</span>
+   202→          </div>
+   203→          <div className="mt-4 space-y-1.5">
+   204→            {DRIVERS.slice(0, 10).map((d, i) => (
+   205→              <motion.div key={d.code} onClick={() => open(d.code)}
+   206→                initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+   207→                transition={{ delay: i * 0.05 }}
+   208→                className="group relative flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left transition hover:bg-white/[0.05]">
+   209→                <span className="absolute inset-y-0 left-0 -z-10 rounded-xl opacity-25 transition-all duration-500 group-hover:opacity-40"
+   210→                  style={{ width: `${(d.points / 427) * 100}%`, background: `linear-gradient(90deg, ${d.color}30, transparent)` }} />
+   211→                <span className="w-5 text-center font-mono text-[11px] font-bold text-white/35">{d.pos}</span>
+   212→                <span className="h-1.5 w-1.5 rounded-full" style={{ background: d.color, boxShadow: `0 0 8px ${d.color}` }} />
+   213→                <span className="min-w-0 flex-1 truncate font-head text-[13.5px] font-bold text-white/85 group-hover:text-white">{d.name}</span>
+   214→                <DriverChip code={d.code} size="sm" />
+   215→                <span className="w-11 text-right font-mono text-[12.5px] font-bold" style={{ color: d.color }}>{d.points}</span>
+   216→              </motion.div>
+   217→            ))}
+   218→          </div>
+   219→        </motion.div>
+   220→
+   221→        {/* constructors */}
+   222→        <motion.div {...fadeUp} className="rounded-3xl border border-white/10 bg-[#0B1220]/85 p-5 sm:p-6">
+   223→          <h3 className="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/90">Constructors&apos; Championship</h3>
+   224→          <div className="mt-4 space-y-2">
+   225→            {T.map((t, i) => (
+   226→              <motion.div key={t.code} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
+   227→                className="group">
+   228→                <div className="mb-1 flex items-baseline justify-between text-[12px]">
+   229→                  <span className="font-head font-bold text-white/80">
+   230→                    <span className="mr-1.5 font-mono text-[10px] text-white/30">{t.pos}</span>{t.name}
+   231→                  </span>
+   232→                  <span className="font-mono font-bold" style={{ color: t.color }}>{t.points}</span>
+   233→                </div>
+   234→                <div className="h-2 overflow-hidden rounded-full bg-white/6">
+   235→                  <motion.div initial={{ width: 0 }} whileInView={{ width: `${(t.points / maxTeam) * 100}%` }} viewport={{ once: true }}
+   236→                    transition={{ duration: 1.1, delay: 0.15 + i * 0.06, ease: "easeOut" }}
+   237→                    className="h-full rounded-full"
+   238→                    style={{ background: `linear-gradient(90deg, ${t.color}66, ${t.color})`, boxShadow: `0 0 10px ${t.color}44` }} />
+   239→                </div>
+   240→              </motion.div>
+   241→            ))}
+   242→          </div>
+   243→          <p className="mt-4 text-[10.5px] leading-relaxed text-white/30">
+   244→            P3 decided by a single point: Red Bull 485, McLaren 484. Cadillac completed its debut season; Audi banked 29 in year one.
+   245→          </p>
+   246→        </motion.div>
+   247→      </section>
+   248→
+   249→      {/* ================= SECTION TILES ================= */}
+   250→      <section className="mt-12">
+   251→        <div className="flex items-center gap-3">
+   252→          <h2 className="font-display text-[18px] font-black uppercase tracking-[0.18em] text-white">Explore the platform</h2>
+   253→          <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+   254→          <Link href="/premium" className="flex items-center gap-1 font-head text-[11px] font-bold uppercase tracking-widest text-[#FFD23F] transition hover:text-[#FFE58A]">
+   255→            <Crown className="h-3.5 w-3.5" /> Go Premium <ChevronRight className="h-3 w-3" />
+   256→          </Link>
+   257→        </div>
+   258→        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+   259→          {PAGES.map((p, i) => (
+   260→            <motion.div key={p.href} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.07 }}>
+   261→              <Link href={p.href} className="lift group relative block overflow-hidden rounded-3xl border border-white/10 bg-[#0B1220]/85 p-5">
+   262→                <motion.span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl"
+   263→                  style={{ background: `radial-gradient(circle, ${p.color}26, transparent 70%)` }}
+   264→                  animate={{ scale: [1, 1.35, 1], opacity: [0.4, 0.8, 0.4] }} transition={{ duration: 4 + i, repeat: Infinity }} />
+   265→                <div className="flex items-center gap-3">
+   266→                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10"
+   267→                    style={{ background: `${p.color}18`, boxShadow: `inset 0 0 18px ${p.color}22` }}>
+   268→                    <p.icon className="h-5 w-5" style={{ color: p.color }} />
+   269→                  </span>
+   270→                  <div className="min-w-0">
+   271→                    <p className="font-display text-[15px] font-black text-white">{p.name}</p>
+   272→                    <p className="text-[11px] text-white/45">{p.desc}</p>
+   273→                  </div>
+   274→                  <ChevronRight className="ml-auto h-4 w-4 text-white/25 transition group-hover:translate-x-1 group-hover:text-white" />
+   275→                </div>
+   276→                <span className="mt-4 flex gap-1.5">
+   277→                  {[0, 1, 2].map(k => (
+   278→                    <span key={k} className="h-1 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${p.color}, transparent)`, opacity: 0.35 + k * 0.2 }} />
+   279→                  ))}
+   280→                </span>
+   281→              </Link>
+   282→            </motion.div>
+   283→          ))}
+   284→        </div>
+   285→      </section>
+   286→
+   287→      {/* ================= NEWSROOM ================= */}
+   288→      <section className="mt-14">
+   289→        <div className="flex items-center gap-3">
+   290→          <Newspaper className="h-4.5 w-4.5 text-[#E10600]" />
+   291→          <h2 className="font-display text-[18px] font-black uppercase tracking-[0.18em] text-white">The Newsroom</h2>
+   292→          <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
+   293→          <span className="font-head text-[11px] font-bold uppercase tracking-widest text-white/35">latest from the paddock</span>
+   294→        </div>
+   295→
+   296→        <div className="mt-5 grid gap-4 lg:grid-cols-3">
+   297→          {/* featured */}
+   298→          <motion.article {...fadeUp} className="group relative overflow-hidden rounded-3xl border border-white/10 lg:col-span-2">
+   299→            {/* eslint-disable-next-line @next/next/no-img-element */}
+   300→            <img src={IMG.battle} alt="F1 title decider" className="h-72 w-full object-cover transition duration-700 group-hover:scale-105 sm:h-80" />
+   301→            <span className="absolute inset-0 bg-gradient-to-t from-[#05080F] via-[#05080F]/30 to-transparent" />
+   302→            <div className="absolute bottom-0 p-6">
+   303→              <span className="rounded-full bg-[#E10600] px-2.5 py-1 font-head text-[9.5px] font-black uppercase tracking-[0.2em] text-white">{NEWS[0].tag}</span>
+   304→              <h3 className="mt-3 max-w-xl font-display text-[22px] font-black leading-tight text-white sm:text-[26px]">{NEWS[0].title}</h3>
+   305→              <p className="mt-2 max-w-xl text-[12.5px] leading-relaxed text-white/65">{NEWS[0].dek}</p>
+   306→              <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-white/40">{NEWS[0].source} · {NEWS[0].date}</p>
+   307→            </div>
+   308→          </motion.article>
+   309→
+   310→          {/* side stack */}
+   311→          <div className="grid gap-4">
+   312→            {[NEWS[1], NEWS[2], NEWS[3]].map((n, i) => (
+   313→              <motion.article key={n.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 + i * 0.08 }}
+   314→                className="lift group flex gap-3 rounded-3xl border border-white/10 bg-[#0B1220]/85 p-4">
+   315→                <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10"
+   316→                  style={{ background: `${i === 0 ? "#FFD23F14" : i === 1 ? "#27F4D214" : "#4D9FFF14"}` }}>
+   317→                  {i === 0 ? <Trophy className="h-5 w-5 text-[#FFD23F]" /> : i === 1 ? <Swords className="h-5 w-5 text-[#27F4D2]" /> : <Wrench className="h-5 w-5 text-[#4D9FFF]" />}
+   318→                </span>
+   319→                <div className="min-w-0">
+   320→                  <span className="font-head text-[9.5px] font-black uppercase tracking-[0.18em] text-white/40">{n.tag} · {n.date}</span>
+   321→                  <h4 className="mt-1 font-head text-[14.5px] font-bold leading-snug text-white transition group-hover:text-[#27F4D2]">{n.title}</h4>
+   322→                  <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-white/50">{n.dek}</p>
+   323→                </div>
+   324→              </motion.article>
+   325→            ))}
+   326→          </div>
+   327→        </div>
+   328→
+   329→        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+   330→          {NEWS.slice(4).map((n, i) => (
+   331→            <motion.article key={n.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.07 }}
+   332→              className="lift group rounded-3xl border border-white/10 bg-[#0B1220]/85 p-4">
+   333→              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-head text-[9px] font-black uppercase tracking-[0.18em] text-white/45">{n.tag}</span>
+   334→              <h4 className="mt-2.5 font-head text-[14px] font-bold leading-snug text-white transition group-hover:text-[#FF8A3B]">{n.title}</h4>
+   335→              <p className="mt-1.5 line-clamp-3 text-[11.5px] leading-relaxed text-white/50">{n.dek}</p>
+   336→              <p className="mt-3 font-mono text-[9.5px] uppercase tracking-widest text-white/30">{n.source}</p>
+   337→            </motion.article>
+   338→          ))}
+   339→        </div>
+   340→      </section>
+   341→
+   342→      {/* ================= YOUNGEST CHAMPS ================= */}
+   343→      <motion.section {...fadeUp} className="mt-12 rounded-3xl border border-white/10 bg-[#0B1220]/85 p-6 sm:p-8">
+   344→        <div className="flex flex-wrap items-baseline justify-between gap-2">
+   345→          <h3 className="font-display text-[14px] font-bold uppercase tracking-[0.2em] text-white/90">The youngest champions — a record rewritten</h3>
+   346→          <span className="font-head text-[10.5px] font-bold uppercase tracking-widest text-[#FFD23F]">Antonelli tops the list</span>
+   347→        </div>
+   348→        <div className="mt-5 space-y-3">
+   349→          {YOUNGEST_CHAMPS.map((c, i) => (
+   350→            <div key={c.name} className="flex items-center gap-3">
+   351→              <span className={`w-6 text-center font-display text-[13px] font-black ${i === 0 ? "text-[#FFD23F]" : "text-white/30"}`}>{i + 1}</span>
+   352→              <span className="min-w-0 flex-1 truncate font-head text-[14px] font-bold text-white/85">
+   353→                {c.name} <span className="text-white/35">· {c.year} · {c.team}</span>
+   354→              </span>
+   355→              <div className="h-2.5 w-32 overflow-hidden rounded-full bg-white/6 sm:w-48">
+   356→                <motion.div initial={{ width: 0 }} whileInView={{ width: `${(24.5 / parseFloat(c.age)) * 100}%` }} viewport={{ once: true }}
+   357→                  transition={{ duration: 1.2, delay: 0.2 + i * 0.1, ease: "easeOut" }}
+   358→                  className="h-full rounded-full"
+   359→                  style={{ background: i === 0 ? "linear-gradient(90deg,#FFD23F,#FF8A3B)" : "linear-gradient(90deg,#4D9FFF,#27F4D2)", opacity: i === 0 ? 1 : 0.4, boxShadow: i === 0 ? "0 0 16px rgba(255,210,63,0.4)" : undefined }} />
+   360→              </div>
+   361→              <span className="w-16 text-right font-mono text-[11.5px] font-bold text-white/70">{c.age}</span>
+   362→            </div>
+   363→          ))}
+   364→        </div>
+   365→      </motion.section>
+   366→
+   367→      {/* ================= CTA ================= */}
+   368→      <motion.section {...fadeUp} className="relative mt-12 overflow-hidden rounded-[28px] border border-[#FFD23F]/25"
+   369→        style={{ background: "linear-gradient(100deg, rgba(255,210,63,0.12), rgba(225,6,0,0.10) 60%, rgba(39,244,210,0.08))" }}>
+   370→        <div className="flex flex-wrap items-center justify-between gap-5 px-6 py-8 sm:px-10">
+   371→          <div>
+   372→            <p className="flex items-center gap-2 font-display text-[11px] font-black uppercase tracking-[0.26em] text-[#FFD23F]">
+   373→              <Sparkles className="h-3.5 w-3.5" /> Your paddock pass awaits
+   374→            </p>
+   375→            <h3 className="mt-2 font-display text-[24px] font-black leading-tight text-white sm:text-[30px]">
+   376→              15 analytics products. One beautiful grid.
+   377→            </h3>
+   378→            <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-white/55">
+   379→              Every product runs 6 animated steps to a verdict you can export as a premium PDF.
+   380→              $4 unlocks one forever — $18/month unlocks everything, including 2027 the moment it exists.
+   381→            </p>
+   382→          </div>
+   383→          <div className="flex flex-col gap-3">
+   384→            <Link href="/premium" className="sweep flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FFD23F] to-[#FF8A3B] px-7 py-4 font-head text-[14px] font-black uppercase tracking-wider text-black shadow-[0_12px_36px_rgba(255,180,60,0.35)] transition hover:shadow-[0_12px_46px_rgba(255,180,60,0.55)]">
+   385→              <Crown className="h-4 w-4" /> Go Premium
+   386→            </Link>
+   387→            <button onClick={() => say("Premium unlocks everything for $18/month, or grab a single product for $4 forever. The Premium page has the full comparison chart — and I'll meet you there!", "pink")}
+   388→              className="rounded-2xl border border-white/15 bg-white/5 px-7 py-3 font-head text-[12.5px] font-bold uppercase tracking-wider text-white/80 transition hover:text-white">
+   389→              Ask VELO what fits you
+   390→            </button>
+   391→          </div>
+   392→        </div>
+   393→      </motion.section>
+   394→    </div>
+   395→  );
+   396→}
+   397→

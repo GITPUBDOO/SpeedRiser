@@ -297,13 +297,18 @@ const devWarRoom: AnalyticsConfig = {
         ],
       },
       {
-        eyebrow: "Step 6 · War gauge",
+        eyebrow: "Step 6 · War board",
         title: "Development War Index",
-        headline: "The single verdict dial: factory aggression × pipeline honesty.",
+        headline: "The single verdict board: factory aggression × pipeline honesty.",
         readout: `${devIndex}/100`,
         chart: {
-          kind: "gauge", value: devIndex, max: 100, color: devIndex >= 65 ? "#27F4D2" : devIndex >= 40 ? "#FFD23F" : "#FF3B3F",
-          label: "Development War Index", sub: `${teams.map(t => getTeam(t).code).join(" / ")} factory audit`,
+          kind: "kpiRow",
+          items: [
+            { label: "Dev War Index", value: `${devIndex}`, sub: "aggression × honesty", color: devIndex >= 65 ? "#27F4D2" : devIndex >= 40 ? "#FFD23F" : "#FF3B3F" },
+            { label: "Landed", value: `${donutSlices[0].value}`, sub: "packages that worked", color: "#8BFF6B" },
+            { label: "Washouts", value: `${donutSlices[2].value}`, sub: "backfired on arrival", color: "#FF3B3F" },
+            { label: "Pipeline volume", value: `${donutSlices[0].value + donutSlices[1].value + donutSlices[2].value}`, sub: "packages shipped", color: "#FF7AC8" },
+          ],
         },
         body: [
           `The index rewards shipping parts AND converting them — volume without correlation scores like a warehouse fire.`,

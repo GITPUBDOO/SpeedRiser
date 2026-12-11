@@ -434,14 +434,18 @@ const teammateDuel: AnalyticsConfig = {
         ],
       },
       {
-        eyebrow: "Step 6 · Alpha dial",
-        title: "Garage alpha score",
+        eyebrow: "Step 6 · Alpha board",
+        title: "Garage alpha scoreboard",
         headline: `The season's argument, settled: ${alphaScore >= 50 ? a.name : b.name} holds garage power.`,
         readout: `${Math.max(alphaScore, 100 - alphaScore)}/100`,
         chart: {
-          kind: "gauge", value: Math.max(alphaScore, 100 - alphaScore), max: 100,
-          color: alphaScore >= 50 ? a.color : b.color,
-          label: "Alpha Index", sub: `${alphaScore >= 50 ? a.name : b.name} · ${t.name}`,
+          kind: "kpiRow",
+          items: [
+            { label: "Alpha index", value: `${Math.max(alphaScore, 100 - alphaScore)}`, sub: `${alphaScore >= 50 ? a.code : b.code} rules the garage`, color: alphaScore >= 50 ? a.color : b.color },
+            { label: "Quali battle", value: `${Math.round((23 * qualiSplit) / 100)} : ${23 - Math.round((23 * qualiSplit) / 100)}`, sub: `${a.code} : ${b.code}`, color: "#4D9FFF" },
+            { label: "Points split", value: `${a.points} : ${b.points}`, sub: `${a.code} : ${b.code}`, color: "#FFD23F" },
+            { label: "Garage verdict", value: alphaScore >= 50 ? a.code : b.code, sub: `${t.code} · settled`, color: "#8BFF6B" },
+          ],
         },
         body: [
           `The alpha index nets quali dominance, race head-to-heads and points share — 50 means a dead-even war; 80+ means a settled garage.`,
