@@ -77,7 +77,7 @@ const driverDNA: AnalyticsConfig = {
         eyebrow: "Step 2 · Scoring rhythm",
         title: "Points rhythm across the season",
         headline: "Scoring in phases — steady metabolisms vs burst-release patterns.",
-        chart: { kind: "line", xLabels: rhythmLabels, yLabel: "avg pts / phase", series: rhythmSeries },
+        chart: { kind: "wave", xLabels: rhythmLabels, yLabel: "avg pts / phase", series: rhythmSeries },
         body: [
           `A flat high line is a metronome — bank the points, win the winter. A spike line is a chaos trader — brilliant in the right conditions.`,
           `${d1.name}'s ${d1.points}-point season (P${d1.pos}) reads as ${avg(profile(d1.code)) > 70 ? "a front-running print" : "a specialist print"}; ${d2.name} (P${d2.pos}, ${d2.points} pts) reads as ${avg(profile(d2.code)) > 70 ? "front-running" : "specialist"}.`,

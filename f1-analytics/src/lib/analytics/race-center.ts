@@ -120,7 +120,7 @@ const tyreDecoder: AnalyticsConfig = {
         title: "Compound choice — raw pace decoded",
         headline: "Each compound trades longevity for lap time. The trace separates tyre gift from driver skill.",
         readout: `base ${base.toFixed(0)}s`,
-        chart: { kind: "line", xLabels: lapTrace.map(l => `L${l}`), series: paceSeries, yLabel: "race lap (s)" },
+        chart: { kind: "wave", xLabels: lapTrace.map(l => `L${l}`), series: paceSeries, yLabel: "race lap (s)" },
         body: [
           `The softest compound in the window starts fastest; the hardest loses ~0.9s per lap on pure pace but keeps it far longer. A driver tracing consistently under the baseline is outperforming his rubber.`,
           `Compare the vertical spread between your selected drivers — that gap is pure car+driver delta on identical or similar tyres.`,
@@ -486,7 +486,7 @@ const overtakeRadar: AnalyticsConfig = {
         eyebrow: "Step 4 · Hot phases",
         title: "When the race broke open — pass timing",
         headline: "Overtakes cluster: first-lap chaos, post-pit tyre offsets and safety-car restarts. The spikes are where races are decided.",
-        chart: { kind: "line", xLabels: hotLaps.map(i => `L${i * 2 + 2}`), series: hotSeries, yLabel: "moves completed", area: true },
+        chart: { kind: "wave", xLabels: hotLaps.map(i => `L${i * 2 + 2}`), series: hotSeries, yLabel: "moves completed" },
         body: [
           `Teal spikes are attacks; gold holds the line. Races are won by drivers who appear more in teal — and defended more in gold — than their rivals.`,
           `A pass burst immediately after pit stops is tyre offset at work, often mistaken for brilliance. The radar labels it honestly.`,

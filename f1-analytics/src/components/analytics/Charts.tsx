@@ -22,6 +22,20 @@ const fadeUp = {
   transition: { duration: 0.55, ease: "easeOut" as const },
 };
 
+// every chart kind explains itself — no orphan visuals on SPEEDRISE
+export const CHART_CAPTIONS: Record<ChartSpec["kind"], string> = {
+  line: "How to read — the line traces each series across the X axis; dips are weak rounds, crests are strong ones. Hover any point for the exact figure.",
+  wave: "How to read — the wave breathes with momentum: a rising swell means form building, a hollow means a dip. The glow dot marks the latest reading; deeper color = stronger flow.",
+  bar: "How to read — taller bars are bigger values at that X point; hover a bar for the precise number. Grouped bars compare series side by side.",
+  hbar: "How to read — bars rank left to right from strongest to weakest; the number at the end is the exact value, the sub-note adds context.",
+  radar: "How to read — the further the shape reaches toward an axis label, the stronger that trait (0 = empty, 100 = elite). Overlaid shapes show where rivals differ.",
+  donut: "How to read — each slice is its share of the whole; the bigger the arc, the bigger the contribution. The centre shows the total.",
+  scatter: "How to read — each dot is one entry positioned by both axes at once; dots to the top-right are strong on both measures. Hover for names.",
+  gauge: "How to read — the arc fills from 0 to the max; the number is the score, the caption explains what it means.",
+  stints: "How to read — each row is one driver's race split into tyre stints; segment width = laps run, colour = compound. Read strategies side by side.",
+  kpiRow: "How to read — each tile is a single key number with a label; scan them as the headline figures of this step.",
+};
+
 function fmt(v: number) {
   if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(1)}k`;
   return `${+v.toFixed(1)}`;
@@ -37,7 +51,14 @@ function toRows(xLabels: string[], series: Series[]) {
 
 export function ChartFrame({ title, sub, children, note }: { title: string; sub?: string; children: React.ReactNode; note?: string }) {
   return (
-    <div className="flex h-full flex-col">
+    <motion.div
+      initial={{ opacity: 0, y: 34, rotateX: 7, scale: 0.965 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-45px" }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      style={{ transformPerspective: 900 }}
+      className="flex h-full flex-col"
+    >
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <div>
           <h4 className="font-display text-[13px] font-semibold uppercase tracking-[0.18em] text-white/90">{title}</h4>
@@ -45,13 +66,87 @@ export function ChartFrame({ title, sub, children, note }: { title: string; sub?
         </div>
       </div>
       <div className="min-h-0 flex-1">{children}</div>
-      {note && <p className="mt-2 text-[10px] leading-snug text-white/30">{note}</p>}
-    </div>
+      {note && (
+        <motion.p
+          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.35, duration: 0.6 }}
+          className="mt-2.5 rounded-lg border border-white/6 bg-white/[0.02] px-2.5 py-1.5 text-[10px] leading-snug text-white/35">
+          {note}
+        </motion.p>
+      )}
+    </motion.div>
+  );
+}
+
+// ----------------------------------------------------------------
+// WAVE — the signature SPEEDRISE chart: breathing gradient swells
+// with glowing pulse markers riding the crest of each series.
+// ----------------------------------------------------------------
+function Waves({ spec, note }: { spec: Extract<ChartSpec, { kind: "wave" }>; note?: string }) {
+  const rows = toRows(spec.xLabels, spec.series);
+  const lastIdx = rows.length - 1;
+  const gid = (s: string) => `w-${s.replace(/\W/g, "")}`;
+
+  const waveDot = (sName: string, color: string) => (props: any) => {
+    const { cx, cy, index } = props;
+    if (index !== lastIdx || cx == null) return <g key={`${sName}-d-${index}`} />;
+    return (
+      <g key={`${sName}-last`}>
+        <circle cx={cx} cy={cy} r="9" fill={color} opacity="0.18">
+          <animate attributeName="r" values="6;13;6" dur="1.8s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0.35;0.05;0.35" dur="1.8s" repeatCount="indefinite" />
+        </circle>
+        <circle cx={cx} cy={cy} r="4" fill="#fff" stroke={color} strokeWidth="2.5" />
+      </g>
+    );
+  };
+
+  return (
+    <ChartFrame title="Wave pulse" sub={`Y: ${spec.yLabel}`} note={note}>
+      <div className="relative h-full overflow-hidden rounded-xl border border-white/5 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(77,159,255,0.05),transparent_60%)]">
+        {/* moving wave backdrop */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-25"
+          style={{ background: "repeating-linear-gradient(105deg, transparent 0 26px, rgba(120,170,255,0.08) 26px 28px)" }} />
+        <motion.div
+          initial={{ clipPath: "inset(0 100% 0 0)" }} whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+          viewport={{ once: true, margin: "-40px" }} transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={rows} margin={{ top: 8, right: 14, left: -14, bottom: 0 }}>
+              <defs>
+                {spec.series.map((s, i) => (
+                  <linearGradient key={i} id={gid(s.name)} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={s.color} stopOpacity={0.55} />
+                    <stop offset="55%" stopColor={s.color} stopOpacity={0.16} />
+                    <stop offset="100%" stopColor={s.color} stopOpacity={0.01} />
+                  </linearGradient>
+                ))}
+              </defs>
+              <CartesianGrid stroke={gridStroke} vertical={false} />
+              <XAxis dataKey="x" {...axis} interval="preserveStartEnd" />
+              <YAxis {...axis} tickFormatter={fmt} width={42} />
+              <Tooltip contentStyle={tipStyle} cursor={{ stroke: "#8892A0", strokeDasharray: "3 3" }} />
+              <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 4 }} iconType="plainline" />
+              {spec.series.map((s, i) => (
+                <Area
+                  key={i} type="natural" dataKey={s.name}
+                  stroke={s.color} strokeWidth={2.6}
+                  fill={`url(#${gid(s.name)})`}
+                  style={{ filter: `drop-shadow(0 0 7px ${s.color}90)` }}
+                  animationDuration={1600} animationBegin={i * 320}
+                  dot={waveDot(s.name, s.color)}
+                  activeDot={{ r: 4.5, strokeWidth: 2 }}
+                />
+              ))}
+            </AreaChart>
+          </ResponsiveContainer>
+        </motion.div>
+      </div>
+    </ChartFrame>
   );
 }
 
 function Lines({ spec, note }: { spec: Extract<ChartSpec, { kind: "line" }>; note?: string }) {
-  const rows = toRows(spec.xLabels, seriesN(spec));
+  const rows = toRows(spec.xLabels, spec.series);
   return (
     <ChartFrame title="Trend view" sub={`Y: ${spec.yLabel}`} note={note}>
       <ResponsiveContainer width="100%" height="100%">
@@ -93,24 +188,28 @@ function Lines({ spec, note }: { spec: Extract<ChartSpec, { kind: "line" }>; not
   );
 }
 
-function seriesN(spec: { series: Series[] }): Series[] {
-  return spec.series;
-}
-
 function Bars({ spec, note }: { spec: Extract<ChartSpec, { kind: "bar" }>; note?: string }) {
   const rows = toRows(spec.xLabels, spec.series);
   return (
     <ChartFrame title="Comparison view" sub={`Y: ${spec.yLabel}`} note={note}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 6, right: 6, left: -14, bottom: 0 }}>
+          <defs>
+            {spec.series.map((s, i) => (
+              <linearGradient key={i} id={`b-${i}-${s.name.replace(/\W/g, "")}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={s.color} stopOpacity={1} />
+                <stop offset="100%" stopColor={s.color} stopOpacity={0.55} />
+              </linearGradient>
+            ))}
+          </defs>
           <CartesianGrid stroke={gridStroke} vertical={false} />
           <XAxis dataKey="x" {...axis} interval="preserveStartEnd" />
           <YAxis {...axis} tickFormatter={fmt} width={42} />
           <Tooltip contentStyle={tipStyle} cursor={{ fill: "rgba(130,145,165,0.07)" }} />
           <Legend wrapperStyle={{ fontSize: 11.5, paddingTop: 4 }} iconType="square" iconSize={9} />
           {spec.series.map((s, i) => (
-            <Bar key={i} dataKey={s.name} fill={s.color} radius={[4, 4, 0, 0]}
-              animationDuration={1100} animationBegin={i * 220} stackId={spec.stacked ? "k" : undefined} maxBarSize={38} />
+            <Bar key={i} dataKey={s.name} fill={`url(#b-${i}-${s.name.replace(/\W/g, "")})`} radius={[5, 5, 0, 0]}
+              animationDuration={1150} animationBegin={i * 220} stackId={spec.stacked ? "k" : undefined} maxBarSize={38} />
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -118,17 +217,17 @@ function Bars({ spec, note }: { spec: Extract<ChartSpec, { kind: "bar" }>; note?
   );
 }
 
-function HBars({ spec }: { spec: Extract<ChartSpec, { kind: "hbar" }> }) {
+function HBars({ spec, note }: { spec: Extract<ChartSpec, { kind: "hbar" }>; note?: string }) {
   const max = Math.max(...spec.items.map(i => i.value), 1);
   return (
-    <ChartFrame title="Ranking board" sub={spec.unit ? `Measured in ${spec.unit}` : undefined}>
+    <ChartFrame title="Ranking board" sub={spec.unit ? `Measured in ${spec.unit}` : undefined} note={note}>
       <div className="flex h-full flex-col justify-center gap-2.5">
         {spec.items.map((it, i) => (
           <motion.div key={it.label} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.07 }}>
             <div className="mb-1 flex items-baseline justify-between text-[11.5px]">
               <span className="font-medium text-white/85">{it.label}</span>
               <span className="font-mono font-semibold" style={{ color: it.color }}>
-                {it.value}{spec.unit === "%" ? "" : ""}{it.sub && <span className="ml-2 text-white/35">{it.sub}</span>}
+                {it.value}{it.sub && <span className="ml-2 text-white/35">{it.sub}</span>}
               </span>
             </div>
             <div className="h-[9px] overflow-hidden rounded-full bg-white/6">
@@ -146,14 +245,14 @@ function HBars({ spec }: { spec: Extract<ChartSpec, { kind: "hbar" }> }) {
   );
 }
 
-function RadarX({ spec }: { spec: Extract<ChartSpec, { kind: "radar" }> }) {
+function RadarX({ spec, note }: { spec: Extract<ChartSpec, { kind: "radar" }>; note?: string }) {
   const rows = spec.axes.map((a, i) => {
     const r: Record<string, string | number> = { axis: a };
     spec.series.forEach(s => (r[s.name] = s.values[i]));
     return r;
   });
   return (
-    <ChartFrame title="Profile radar" sub="0 (weak) → 100 (elite)">
+    <ChartFrame title="Profile radar" sub="0 (weak) → 100 (elite)" note={note}>
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={rows} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
           <PolarGrid stroke="rgba(120,133,150,0.25)" />
@@ -172,10 +271,10 @@ function RadarX({ spec }: { spec: Extract<ChartSpec, { kind: "radar" }> }) {
   );
 }
 
-function DonutX({ spec }: { spec: Extract<ChartSpec, { kind: "donut" }> }) {
+function DonutX({ spec, note }: { spec: Extract<ChartSpec, { kind: "donut" }>; note?: string }) {
   const total = spec.slices.reduce((a, s) => a + s.value, 0) || 1;
   return (
-    <ChartFrame title="Distribution" sub={spec.center}>
+    <ChartFrame title="Distribution" sub={spec.center} note={note}>
       <div className="relative h-full">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -196,10 +295,10 @@ function DonutX({ spec }: { spec: Extract<ChartSpec, { kind: "donut" }> }) {
   );
 }
 
-function ScatterX({ spec }: { spec: Extract<ChartSpec, { kind: "scatter" }> }) {
+function ScatterX({ spec, note }: { spec: Extract<ChartSpec, { kind: "scatter" }>; note?: string }) {
   const rows = spec.points.map(p => ({ ...p }));
   return (
-    <ChartFrame title="Field map" sub={`X: ${spec.xLabel} · Y: ${spec.yLabel}`}>
+    <ChartFrame title="Field map" sub={`X: ${spec.xLabel} · Y: ${spec.yLabel}`} note={note}>
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 8, right: 10, left: -12, bottom: 4 }}>
           <CartesianGrid stroke={gridStroke} />
@@ -215,11 +314,11 @@ function ScatterX({ spec }: { spec: Extract<ChartSpec, { kind: "scatter" }> }) {
   );
 }
 
-function GaugeX({ spec }: { spec: Extract<ChartSpec, { kind: "gauge" }> }) {
+function GaugeX({ spec, note }: { spec: Extract<ChartSpec, { kind: "gauge" }>; note?: string }) {
   const R = 70, C = Math.PI * R;
   const pct = Math.max(0, Math.min(1, spec.value / spec.max));
   return (
-    <ChartFrame title="Index gauge" sub={spec.label}>
+    <ChartFrame title="Index gauge" sub={spec.label} note={note}>
       <div className="flex h-full flex-col items-center justify-center gap-2">
         <svg viewBox="0 0 180 105" className="w-full max-w-[340px]">
           <path d={`M 20 95 A ${R} ${R} 0 0 1 160 95`} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="13" strokeLinecap="round" />
@@ -229,7 +328,7 @@ function GaugeX({ spec }: { spec: Extract<ChartSpec, { kind: "gauge" }> }) {
             viewport={{ once: true }} transition={{ duration: 1.6, ease: "easeOut" }}
             style={{ filter: `drop-shadow(0 0 10px ${spec.color}80)` }}
           />
-          <text x="90" y="82" textAnchor="middle" fill="#fff" fontSize="30" fontWeight="700" fontFamily="var(--font-mono, monospace)">
+          <text x="90" y="82" textAnchor="middle" fill="#fff" fontSize="30" fontWeight="700" fontFamily="var(--font-jetbrains, monospace)">
             {Math.round(spec.value)}
           </text>
         </svg>
@@ -242,10 +341,10 @@ function GaugeX({ spec }: { spec: Extract<ChartSpec, { kind: "gauge" }> }) {
   );
 }
 
-function StintsX({ spec }: { spec: Extract<ChartSpec, { kind: "stints" }> }) {
+function StintsX({ spec, note }: { spec: Extract<ChartSpec, { kind: "stints" }>; note?: string }) {
   const maxLaps = Math.max(...spec.rows.map(r => r.segments.reduce((a, s) => a + s.laps, 0)));
   return (
-    <ChartFrame title="Stint map" sub={spec.xLabel}>
+    <ChartFrame title="Stint map" sub={spec.xLabel} note={note}>
       <div className="flex h-full flex-col justify-center gap-3.5">
         {spec.rows.map((r, ri) => {
           const laps = r.segments.reduce((a, s) => a + s.laps, 0);
@@ -283,7 +382,7 @@ function StintsX({ spec }: { spec: Extract<ChartSpec, { kind: "stints" }> }) {
   );
 }
 
-function KpiRow({ spec }: { spec: Extract<ChartSpec, { kind: "kpiRow" }> }) {
+function KpiRow({ spec, note }: { spec: Extract<ChartSpec, { kind: "kpiRow" }>; note?: string }) {
   return (
     <div className="grid h-full grid-cols-2 content-center gap-3">
       {spec.items.map((it, i) => (
@@ -294,20 +393,23 @@ function KpiRow({ spec }: { spec: Extract<ChartSpec, { kind: "kpiRow" }> }) {
           {it.sub && <p className="mt-1 text-[10.5px] leading-snug text-white/45">{it.sub}</p>}
         </motion.div>
       ))}
+      <p className="col-span-2 text-[10px] leading-snug text-white/30">{note}</p>
     </div>
   );
 }
 
 export function ChartRender({ spec, note }: { spec: ChartSpec; note?: string }) {
+  const autoNote = note ?? CHART_CAPTIONS[spec.kind];
   switch (spec.kind) {
-    case "line": return <Lines spec={spec} note={note} />;
-    case "bar": return <Bars spec={spec} note={note} />;
-    case "hbar": return <HBars spec={spec} />;
-    case "radar": return <RadarX spec={spec} />;
-    case "donut": return <DonutX spec={spec} />;
-    case "scatter": return <ScatterX spec={spec} />;
-    case "gauge": return <GaugeX spec={spec} />;
-    case "stints": return <StintsX spec={spec} />;
-    case "kpiRow": return <KpiRow spec={spec} />;
+    case "wave": return <Waves spec={spec} note={autoNote} />;
+    case "line": return <Lines spec={spec} note={autoNote} />;
+    case "bar": return <Bars spec={spec} note={autoNote} />;
+    case "hbar": return <HBars spec={spec} note={autoNote} />;
+    case "radar": return <RadarX spec={spec} note={autoNote} />;
+    case "donut": return <DonutX spec={spec} note={autoNote} />;
+    case "scatter": return <ScatterX spec={spec} note={autoNote} />;
+    case "gauge": return <GaugeX spec={spec} note={autoNote} />;
+    case "stints": return <StintsX spec={spec} note={autoNote} />;
+    case "kpiRow": return <KpiRow spec={spec} note={autoNote} />;
   }
 }

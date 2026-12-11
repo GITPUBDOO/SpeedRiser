@@ -21,6 +21,7 @@ export interface Series {
 
 export type ChartSpec =
   | { kind: "line"; xLabels: string[]; series: Series[]; yLabel: string; area?: boolean; dashed?: number[] }
+  | { kind: "wave"; xLabels: string[]; series: Series[]; yLabel: string }
   | { kind: "bar"; xLabels: string[]; series: Series[]; yLabel: string; stacked?: boolean }
   | { kind: "hbar"; items: { label: string; value: number; color: string; sub?: string }[]; unit?: string }
   | { kind: "radar"; axes: string[]; series: { name: string; color: string; values: number[] }[] }

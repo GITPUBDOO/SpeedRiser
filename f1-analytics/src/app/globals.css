@@ -20,10 +20,10 @@
   --color-accent-blue: var(--sp-blue);
   --color-accent-orange: var(--sp-orange);
   --color-accent-yellow: var(--sp-yellow);
-  --font-display: var(--font-orbitron);
-  --font-head: var(--font-rajdhani);
-  --font-sans: var(--font-grotesk);
-  --font-mono: var(--font-mono);
+  --font-display: var(--font-unbounded);
+  --font-head: var(--font-josefin);
+  --font-sans: var(--font-josefin);
+  --font-mono: var(--font-jetbrains);
 }
 
 html { scroll-behavior: smooth; }
@@ -31,9 +31,19 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--navy-900);
   color: #E8EDF5;
-  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-family: var(--font-josefin), "Josefin Sans", system-ui, sans-serif;
   overflow-x: hidden;
 }
+
+/* sub-headings get the lovely Josefin letterpress look */
+h1, h2, h3 { font-family: var(--font-unbounded), var(--font-josefin), sans-serif; letter-spacing: -0.01em; }
+.font-head, .josefin-cap { font-family: var(--font-josefin), sans-serif; }
+
+/* chart labels & numerals */
+.recharts-text, .font-mono { font-family: var(--font-jetbrains), "Josefin Sans", monospace; }
+
+/* selection styling */
+::selection { background: rgba(39, 244, 210, 0.32); color: #fff; }
 
 /* ---------- global backdrop ---------- */
 .speedrise-bg {

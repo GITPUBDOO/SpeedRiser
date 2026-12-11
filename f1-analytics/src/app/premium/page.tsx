@@ -3,9 +3,28 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { motion as m } from "framer-motion";
-import { Crown, Check, X, Zap, FileDown, Sparkles, Gift, ShieldCheck, Infinity as InfIcon, CalendarDays, Newspaper, Gauge } from "lucide-react";
+import { Crown, Check, X, Zap, FileDown, Sparkles, Gift, ShieldCheck, Infinity as InfIcon, CalendarDays, Newspaper, Gauge, Lock } from "lucide-react";
 import { useAssistant } from "@/components/ui/Assistant";
+import { usePremium } from "@/components/ui/Premium";
 import { useEffect, useState } from "react";
+
+const PRODUCTS: { name: string; page: string }[] = [
+  { name: "Tyre Decoder", page: "/race-center" },
+  { name: "Race Pace Lab", page: "/race-center" },
+  { name: "Overtake Radar", page: "/race-center" },
+  { name: "Team Form Cycle", page: "/paddock-corner" },
+  { name: "Development War Room", page: "/paddock-corner" },
+  { name: "Points Efficiency Engine", page: "/paddock-corner" },
+  { name: "Driver DNA Print", page: "/drivers-lounge" },
+  { name: "Qualifying Mastery", page: "/drivers-lounge" },
+  { name: "Team-mate Duel", page: "/drivers-lounge" },
+  { name: "Aero Balance Lab", page: "/cars-garage" },
+  { name: "Power Unit Gauge", page: "/cars-garage" },
+  { name: "Setup Matrix", page: "/cars-garage" },
+  { name: "Title Race Tracker", page: "/season-pulse" },
+  { name: "Momentum Forecast", page: "/season-pulse" },
+  { name: "Points Pyramid", page: "/season-pulse" },
+];
 
 const PLANS = [
   {
@@ -60,7 +79,9 @@ const CHART_BARS = [
 
 export default function PremiumPage() {
   const { say } = useAssistant();
+  const { premium, owned, unlockAll, unlockProduct, resetDemo } = usePremium();
   const [picked, setPicked] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => say(
@@ -72,6 +93,22 @@ export default function PremiumPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
+      {/* current plan status */}
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[11.5px]">
+        {premium ? (
+          <span className="glass-gold flex items-center gap-2 rounded-full px-4 py-1.5 font-head font-bold uppercase tracking-wider text-[#FFD23F]">
+            <Crown className="h-3.5 w-3.5" /> Monthly Premium active — the whole grid is yours
+          </span>
+        ) : owned.length > 0 ? (
+          <span className="glass-teal flex items-center gap-2 rounded-full px-4 py-1.5 font-head font-bold uppercase tracking-wider text-[#27F4D2]">
+            <Check className="h-3.5 w-3.5" /> {owned.length} product{owned.length > 1 ? "s" : ""} in your garage
+          </span>
+        ) : (
+          <span className="glass flex items-center gap-2 rounded-full px-4 py-1.5 font-head font-bold uppercase tracking-wider text-white/55">
+            <Lock className="h-3.5 w-3.5" /> Free Explorer — 2 free steps inside every product
+          </span>
+        )}
+      </div>
       {/* HERO */}
       <section className="relative overflow-hidden rounded-[28px] border border-white/10"
         style={{ background: "linear-gradient(120deg, rgba(13,21,38,0.96), rgba(7,12,24,0.98))" }}>
@@ -156,14 +193,73 @@ export default function PremiumPage() {
                   </motion.li>
                 ))}
               </ul>
-              <button onClick={() => setPicked(p.name)}
+              <button
+                onClick={() => {
+                  setPicked(p.name);
+                  if (p.price === "$0") { resetDemo(); setPickerOpen(false); say("Back to Free Explorer — you'll keep 2 free steps in every product. Upgrade again anytime!", "teal"); }
+                  else if (p.price === "$4") { setPickerOpen(v => !v); }
+                  else { unlockAll(); setPickerOpen(false); say("Monthly Premium unlocked — all 15 products, every verdict, unlimited PDFs and 2027 data the moment it lands. Welcome to the fast lane!", "gold"); }
+                }}
                 className={`sweep mt-6 w-full rounded-xl py-3 font-head text-[13px] font-bold uppercase tracking-wider transition active:scale-[0.98] ${p.popular ? "bg-gradient-to-r from-[#FFD23F] to-[#FF8A3B] text-black" : "border border-white/15 bg-white/5 text-white hover:bg-white/10"}`}
                 style={!p.popular && p.price !== "$0" ? { borderColor: `${p.accent}66`, color: p.accent } : undefined}>
-                {picked === p.name ? "✓ Added to your garage" : p.price === "$0" ? "Current plan" : `Get ${p.name}`}
+                {premium && p.price === "$18"
+                  ? "✓ Active — enjoy the grid"
+                  : p.price === "$0" && !premium && owned.length === 0
+                    ? "Current plan"
+                    : p.price === "$4"
+                      ? pickerOpen ? "Close the garage picker ↑" : "Pick your product →"
+                      : `Get ${p.name}`}
               </button>
             </motion.div>
           ))}
         </div>
+
+        {/* $4 product picker — the garage door */}
+        <m.div
+          initial={false}
+          animate={{ height: pickerOpen ? "auto" : 0, opacity: pickerOpen ? 1 : 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div className="mx-auto mt-6 max-w-6xl rounded-3xl border border-[#FF8A3B]/25 bg-[#0B1220]/90 p-6">
+            <p className="text-center font-head text-[14px] font-bold uppercase tracking-[0.2em] text-[#FF8A3B]">Pick your product — $4 unlocks one, forever</p>
+            <p className="mx-auto mt-1.5 max-w-lg text-center text-[12px] text-white/45">
+              Every product below runs 6 steps of animated analytics and a verdict with PDF export.
+              Choose the one you love; come back for the rest anytime.
+            </p>
+            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {PRODUCTS.map((pr, i) => {
+                const ownedOne = premium || owned.includes(pr.name);
+                return (
+                  <motion.div key={pr.name} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition ${ownedOne ? "border-[#8BFF6B]/40 bg-[#8BFF6B]/8" : "border-white/10 bg-white/[0.03] hover:border-[#FF8A3B]/50 hover:bg-[#FF8A3B]/8"}`}>
+                    <span className="text-[12.5px] font-semibold text-white/85">{pr.name}</span>
+                    {ownedOne ? (
+                      <Link href={pr.page} className="flex items-center gap-1 rounded-full bg-[#8BFF6B]/15 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#8BFF6B] transition hover:bg-[#8BFF6B]/25">
+                        Open <Zap className="h-3 w-3" />
+                      </Link>
+                    ) : (
+                      <button onClick={() => { unlockProduct(pr.name); say(`${pr.name} unlocked — forever! All 6 steps, the verdict and PDF exports are live. Tap Open to jump straight in.`, "green"); }}
+                        className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FF8A3B] to-[#FFD23F] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#0A0D12] transition hover:brightness-110 active:scale-95">
+                        <Crown className="h-3 w-3" /> $4
+                      </button>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+            {owned.length > 0 && !premium && (
+              <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-[11.5px] text-white/45">
+                In your garage: {owned.join(" · ")}
+                <button onClick={() => { resetDemo(); say("Garage cleared — demoing the free state again.", "teal"); }}
+                  className="rounded-full border border-white/12 px-2.5 py-1 text-[10.5px] text-white/55 transition hover:text-white">
+                  Reset demo
+                </button>
+              </p>
+            )}
+          </div>
+        </m.div>
+
         <p className="mx-auto mt-5 max-w-xl text-center text-[11px] leading-relaxed text-white/35">
           Payments are processed securely. $4 products are yours forever — including future re-runs on 2027 data.
           Monthly premium cancels in one click, no questions, no grid penalty.

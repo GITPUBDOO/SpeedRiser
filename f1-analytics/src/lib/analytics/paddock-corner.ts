@@ -85,7 +85,7 @@ const teamFormCycle: AnalyticsConfig = {
         title: "The scoring curve — how the campaign actually unfolded",
         headline: "Flat lines are fiction. Every team's season is a staircase of surges and stalls — this is the honest shape of it.",
         readout: `${getTeam(teams[0]).points} pts final`,
-        chart: { kind: "line", xLabels: roundsAxis, series: cumSeries, yLabel: "championship points", area: false, dashed: [] },
+        chart: { kind: "wave", xLabels: roundsAxis, series: cumSeries, yLabel: "championship points" },
         body: [
           `Cumulative points hide rhythm; relative slopes reveal it. A steeper late-season slope means the team developed the car; a flattening line means rivals did.`,
           `The 2026 top four — Mercedes 736, Ferrari 545, Red Bull 485, McLaren 484 — finished closer than raw totals suggest once you remove their best five-round blocks.`,

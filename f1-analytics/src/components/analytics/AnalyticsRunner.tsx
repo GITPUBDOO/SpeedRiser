@@ -3,11 +3,13 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ChevronDown, Download, Sparkles, Trophy, Check, ChevronRight, Flag,
+  ChevronDown, Download, Sparkles, Trophy, Check, ChevronRight, Flag, Lock,
 } from "lucide-react";
 import { DRIVERS, ROUNDS, TEAMS, COMPOUND_COLORS, getDriver, getTeam } from "@/lib/f1data";
 import { BADGE_COLORS, type AnalyticsConfig, type Selection, type VerdictDef } from "@/lib/analytics/types";
 import { ChartRender } from "./Charts";
+import { PremiumGate, usePremium } from "@/components/ui/Premium";
+import { useAssistant } from "@/components/ui/Assistant";
 
 // ---------------- Chooser ----------------
 function Pill({ active, color, onClick, children }: { active: boolean; color?: string; onClick: () => void; children: React.ReactNode }) {
@@ -122,13 +124,18 @@ function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<Anal
 }
 
 // ---------------- Verdict + PDF ----------------
-function VerdictPanel({ config, sel, verdict, summary }: {
-  config: AnalyticsConfig; sel: Selection; verdict: VerdictDef; summary: string;
+function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
+  config: AnalyticsConfig; sel: Selection; verdict: VerdictDef; summary: string; unlocked: boolean;
 }) {
   const [done, setDone] = useState(false);
   const badge = BADGE_COLORS[verdict.verdictBadge];
+  const { say } = useAssistant();
 
   const downloadPDF = async () => {
+    if (!unlocked) {
+      say("The PDF export travels with Premium — $4 unlocks this product's verdict report forever, or grab $18/month for unlimited exports.", "gold");
+      return;
+    }
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const W = doc.internal.pageSize.getWidth();
@@ -239,6 +246,8 @@ function VerdictPanel({ config, sel, verdict, summary }: {
 
 // ---------------- Runner ----------------
 export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
+  const { has } = usePremium();
+  const unlocked = has(config.name);
   const [sel, setSel] = useState<Selection>(() => {
     const init: Selection = {};
     config.choosers.forEach(ch => {
@@ -292,20 +301,38 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
       {/* step jump chips */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[10px] uppercase tracking-[0.22em] text-white/30">Run steps</span>
-        {steps.map((_, i) => (
-          <a key={i} href={`#step-${i + 1}`}
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-white/55 transition hover:border-[#E10600]/60 hover:text-white">
-            {String(i + 1).padStart(2, "0")}
-          </a>
-        ))}
+        {steps.map((_, i) => {
+          const lockd = !unlocked && i >= 2;
+          return (
+            <a key={i} href={`#step-${i + 1}`} title={lockd ? "Premium step — preview only" : `Jump to step ${i + 1}`}
+              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
+                lockd ? "border-[#FFD23F]/30 bg-[#FFD23F]/8 text-[#FFD23F]/80 hover:bg-[#FFD23F]/16"
+                      : "border-white/10 bg-white/[0.03] text-white/55 hover:border-[#E10600]/60 hover:text-white"
+              }`}>
+              {lockd ? <Lock className="h-3 w-3" /> : String(i + 1).padStart(2, "0")}
+            </a>
+          );
+        })}
         <a href="#verdict" className="flex items-center gap-1 rounded-lg border border-[#FFD23F]/30 bg-[#FFD23F]/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#FFD23F] transition hover:bg-[#FFD23F]/20">
-          <Trophy className="h-3 w-3" /> Verdict
+          {unlocked ? <Trophy className="h-3 w-3" /> : <Lock className="h-3 w-3" />} Verdict
         </a>
       </div>
 
-      {steps.map((s, i) => <StepSection key={`${config.id}-${i}-${JSON.stringify(sel)}`} i={i + 1} step={s} />)}
+      {steps.map((s, i) => (
+        <PremiumGate
+          key={`${config.id}-${i}-${JSON.stringify(sel)}`}
+          locked={!unlocked && i >= 2}
+          productName={config.name}
+          variant={i === 2 ? "full" : "compact"}
+          vh={i === 2 ? "half" : "auto"}
+        >
+          <StepSection i={i + 1} step={s} />
+        </PremiumGate>
+      ))}
 
-      <VerdictPanel config={config} sel={sel} verdict={verdict} summary={summary} />
+      <PremiumGate locked={!unlocked} productName={config.name} variant="compact">
+        <VerdictPanel config={config} sel={sel} verdict={verdict} summary={summary} unlocked={unlocked} />
+      </PremiumGate>
     </div>
   );
 }
