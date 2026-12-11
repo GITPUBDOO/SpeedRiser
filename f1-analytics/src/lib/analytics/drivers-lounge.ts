@@ -260,7 +260,7 @@ const qualiMastery: AnalyticsConfig = {
         eyebrow: "Step 4 · Track sensitivity",
         title: "Pace by circuit personality",
         headline: "Some Saturdays are universal; most aren't. This splits quali form by track type.",
-        chart: { kind: "radar", axes: trackTypes, series: typeSeries.slice(0, 2) },
+        chart: { kind: "radar", axes: trackTypes, series: typeSeries.slice(0, 2).map(s => ({ name: s.name, color: s.color, values: s.points })) },
         body: [
           `High-speed specialists feast where courage pays; street specialists bank where precision rules. The rare flat-high print is a true universal qualifier.`,
           `Champion pedigrees show the tightest spread — title runs can't survive three track-type allergies.`,

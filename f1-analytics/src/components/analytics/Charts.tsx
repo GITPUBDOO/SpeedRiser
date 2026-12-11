@@ -205,8 +205,7 @@ function ScatterX({ spec }: { spec: Extract<ChartSpec, { kind: "scatter" }> }) {
           <CartesianGrid stroke={gridStroke} />
           <XAxis dataKey="x" name={spec.xLabel} {...axis} />
           <YAxis dataKey="y" name={spec.yLabel} {...axis} width={46} />
-          <Tooltip contentStyle={tipStyle} cursor={{ strokeDasharray: "3 3" }}
-            formatter={(v: number, n: string) => [v, n]} labelFormatter={() => ""} />
+          <Tooltip contentStyle={tipStyle} cursor={{ strokeDasharray: "3 3" }} />
           <Scatter data={rows} animationDuration={1200}>
             {rows.map((p, i) => <Cell key={i} fill={p.color} />)}
           </Scatter>

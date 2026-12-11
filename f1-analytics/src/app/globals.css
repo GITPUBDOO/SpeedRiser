@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy-950: #05080F;
+  --navy-900: #070C18;
+  --navy-850: #0A1120;
+  --navy-800: #0D1526;
+  --navy-700: #121C33;
+  --f1-red: #E10600;
+  --sp-green: #27F4D2;
+  --sp-blue: #4D9FFF;
+  --sp-orange: #FF8A3B;
+  --sp-yellow: #FFD23F;
+  --sp-pink: #FF7AC8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: var(--navy-900);
+  --color-accent-green: var(--sp-green);
+  --color-accent-blue: var(--sp-blue);
+  --color-accent-orange: var(--sp-orange);
+  --color-accent-yellow: var(--sp-yellow);
+  --font-display: var(--font-orbitron);
+  --font-head: var(--font-rajdhani);
+  --font-sans: var(--font-grotesk);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--navy-900);
+  color: #E8EDF5;
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  overflow-x: hidden;
 }
+
+/* ---------- global backdrop ---------- */
+.speedrise-bg {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(225,6,0,0.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(39,244,210,0.09), transparent 55%),
+    radial-gradient(800px 600px at 50% 110%, rgba(77,159,255,0.10), transparent 60%),
+    var(--navy-900);
+}
+.speedrise-grid {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(120,150,200,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,150,200,0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 30%, transparent 75%);
+}
+
+/* ---------- scrollbar ---------- */
+.nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.nice-scroll::-webkit-scrollbar-track { background: transparent; }
+.nice-scroll::-webkit-scrollbar-thumb { background: rgba(120,150,200,0.25); border-radius: 99px; }
+.nice-scroll::-webkit-scrollbar-thumb:hover { background: rgba(120,150,200,0.45); }
+
+/* ---------- glass ---------- */
+.glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 8px 32px rgba(3,6,14,0.45), inset 0 1px 0 rgba(255,255,255,0.10);
+}
+.glass-teal { background: linear-gradient(135deg, rgba(39,244,210,0.14), rgba(77,159,255,0.07)); border: 1px solid rgba(39,244,210,0.30); }
+.glass-pink { background: linear-gradient(135deg, rgba(255,122,200,0.13), rgba(255,138,59,0.06)); border: 1px solid rgba(255,122,200,0.30); }
+.glass-green { background: linear-gradient(135deg, rgba(139,255,107,0.12), rgba(39,244,210,0.06)); border: 1px solid rgba(139,255,107,0.28); }
+.glass-gold { background: linear-gradient(135deg, rgba(255,210,63,0.13), rgba(255,138,59,0.06)); border: 1px solid rgba(255,210,63,0.30); }
+
+/* ---------- text fx ---------- */
+.text-glow-red { text-shadow: 0 0 24px rgba(225,6,0,0.55); }
+.text-glow-teal { text-shadow: 0 0 24px rgba(39,244,210,0.5); }
+.text-gradient {
+  background: linear-gradient(92deg, #FFFFFF 10%, #27F4D2 40%, #4D9FFF 65%, #FFD23F 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 220% 100%; animation: gradient-pan 7s ease-in-out infinite;
+}
+.text-gradient-warm {
+  background: linear-gradient(92deg, #FFFFFF 10%, #FFD23F 45%, #FF8A3B 75%, #E10600 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 220% 100%; animation: gradient-pan 6s ease-in-out infinite;
+}
+@keyframes gradient-pan { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* ---------- keyframe animations ---------- */
+@keyframes shimmer { 0% { background-position: -600px 0; } 100% { background-position: 600px 0; } }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes pulse-glow { 0%,100% { box-shadow: 0 0 18px rgba(39,244,210,0.35); } 50% { box-shadow: 0 0 34px rgba(39,244,210,0.7); } }
+@keyframes pulse-glow-red { 0%,100% { box-shadow: 0 0 16px rgba(225,6,0,0.4); } 50% { box-shadow: 0 0 36px rgba(225,6,0,0.75); } }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes sweep { 0% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(240%) skewX(-18deg); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+.anim-float { animation: float-y 5.5s ease-in-out infinite; }
+.anim-pulse-glow { animation: pulse-glow 2.6s ease-in-out infinite; }
+.anim-pulse-glow-red { animation: pulse-glow-red 2.4s ease-in-out infinite; }
+.anim-ticker { animation: ticker 42s linear infinite; }
+.anim-ticker:hover { animation-play-state: paused; }
+.anim-spin-slow { animation: spin-slow 9s linear infinite; }
+
+/* hover sweep shine */
+.sweep { position: relative; overflow: hidden; }
+.sweep::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+.sweep:hover::after { animation: sweep 0.9s ease forwards; }
+
+/* card hover lift */
+.lift { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease; }
+.lift:hover { transform: translateY(-6px); box-shadow: 0 18px 44px rgba(3,8,18,0.6); border-color: rgba(120,170,255,0.35); }
+
+/* link underline animation */
+.link-fx { position: relative; }
+.link-fx::after {
+  content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 100%;
+  background: linear-gradient(90deg, var(--sp-green), var(--sp-blue));
+  transform: scaleX(0); transform-origin: right; transition: transform 0.35s ease;
+}
+.link-fx:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* accordion chevron spin */
+.acc-spin { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.acc-open .acc-spin { transform: rotate(180deg); }
+
+/* shimmering skeleton line */
+.shimmer-line {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.06) 75%);
+  background-size: 600px 100%;
+  animation: shimmer 2.4s infinite linear;
+}
+
+/* numbered step connector */
+.step-line::before {
+  content: ""; position: absolute; left: 15px; top: 40px; bottom: -24px; width: 2px;
+  background: linear-gradient(180deg, rgba(225,6,0,0.5), rgba(39,244,210,0.3));
+}
+.step-line:last-child::before { display: none; }
+
+/* chart tooltip dark fix */
+.recharts-default-tooltip { border-radius: 10px !important; }

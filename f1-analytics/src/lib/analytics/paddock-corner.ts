@@ -323,7 +323,7 @@ const devWarRoom: AnalyticsConfig = {
       ratingLabel: devIndex >= 65 ? "Factory champions" : devIndex >= 40 ? "Honest but slow" : "Pipeline failure",
       verdictBadge: devIndex >= 78 ? "ELITE" : devIndex >= 58 ? "STRONG" : devIndex >= 42 ? "BALANCED" : devIndex >= 28 ? "COSTLY" : "SEVERE",
       body: [
-        `Development War Index for ${teams.map(t => getTeam(t).code).join(" / ")}: ${devIndex}/100 — from ${Math.round(avg(upgrades.flatMap(u => u.points)).toFixed(1))} avg parts per block, ${Math.round(avg(correl.map(c => c.value)))}% pipeline correlation and ${donutSlices[0].value} landed packages.`,
+        `Development War Index for ${teams.map(t => getTeam(t).code).join(" / ")}: ${devIndex}/100 — from ${avg(upgrades.flatMap(u => u.points)).toFixed(1)} avg parts per block, ${Math.round(avg(correl.map(c => c.value)))}% pipeline correlation and ${donutSlices[0].value} landed packages.`,
         `The scatter in step 3 is the story in miniature: dots rising to the right mean money spent became points scored — the entire point of an F1 factory.`,
         `Audit a different set of teams to benchmark: the gap between your selection's index and Mercedes' championship-winning profile is, quite literally, the cost of a wind-tunnel upgrade miss.`,
       ],

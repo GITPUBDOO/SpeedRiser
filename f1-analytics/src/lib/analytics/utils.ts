@@ -23,4 +23,4 @@ export const std = (arr: number[]) => {
   return Math.sqrt(avg(arr.map(v => (v - m) ** 2)));
 };
 
-export const arr = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => f(i));
+export const arr = <T,>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));
