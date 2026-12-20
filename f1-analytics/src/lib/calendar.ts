@@ -1,4 +1,4 @@
-// SPEEDRISE — Race Calendar data (2026 completed + 2027 provisional)
+// SPEEDRISER — Race Calendar data (2026 completed + 2027 provisional)
 // Verified facts from formula1.com / FIA / Wikipedia 2026 season coverage.
 
 export interface RaceSection { icon: string; title: string; text: string[] }

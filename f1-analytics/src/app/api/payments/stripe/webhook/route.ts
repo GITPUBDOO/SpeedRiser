@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       // Verified event — ready to persist via Firebase Admin SDK when configured
-      console.log("[SPEEDRISE Stripe Webhook] checkout.session.completed:", {
+      console.log("[SPEEDRISER Stripe Webhook] checkout.session.completed:", {
         sessionId: session.id,
         uid: session.metadata?.uid,
         planId: session.metadata?.planId,
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       });
     } else if (event.type === "customer.subscription.deleted") {
       const sub = event.data.object as Stripe.Subscription;
-      console.log("[SPEEDRISE Stripe Webhook] subscription.deleted:", { subId: sub.id });
+      console.log("[SPEEDRISER Stripe Webhook] subscription.deleted:", { subId: sub.id });
     }
 
     return NextResponse.json({ received: true, type: event.type });

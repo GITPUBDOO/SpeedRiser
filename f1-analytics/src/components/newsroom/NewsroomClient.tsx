@@ -175,7 +175,7 @@ export function NewsroomClient() {
             F1 <span className="text-gradient">Newsroom</span>
           </h1>
           <p className="mt-3 text-[14px] leading-relaxed text-white/70">
-            Independent SPEEDRISE briefings &amp; 6 shareable <span className="font-semibold text-[#FFD23F]">Pitstop Shots</span> per story — linked straight to interactive analytics.
+            Independent SPEEDRISER briefings &amp; 6 shareable <span className="font-semibold text-[#FFD23F]">Pitstop Shots</span> per story — linked straight to interactive analytics.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">

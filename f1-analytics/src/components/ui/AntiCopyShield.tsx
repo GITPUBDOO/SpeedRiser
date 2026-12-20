@@ -11,7 +11,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 /**
- * SPEEDRISE Browser-Side Anti-Copy Shield.
+ * SPEEDRISER Browser-Side Anti-Copy Shield.
  * Deters casual copying, image dragging, saving, printing, and PrintScreen shortcuts
  * while keeping search inputs & Data Lab JSON editors fully usable.
  * Note: No web app can block OS-level hardware screenshots or phone cameras.
@@ -38,19 +38,19 @@ export function AntiCopyShield() {
     const onContextMenu = (e: MouseEvent) => {
       if (isEditableTarget(e.target)) return;
       e.preventDefault();
-      warn("Content protected by SPEEDRISE · Please share links instead.");
+      warn("Content protected by SPEEDRISER · Please share links instead.");
     };
 
     const onCopyCut = (e: ClipboardEvent) => {
       if (isEditableTarget(e.target)) return;
       e.preventDefault();
-      warn("Copying is disabled on SPEEDRISE · Use Pitstop Shots Share to share cleanly.");
+      warn("Copying is disabled on SPEEDRISER · Use Pitstop Shots Share to share cleanly.");
     };
 
     const onDragStart = (e: DragEvent) => {
       if (e.target instanceof HTMLImageElement) {
         e.preventDefault();
-        warn("SPEEDRISE imagery is protected.");
+        warn("SPEEDRISER imagery is protected.");
       }
     };
 
@@ -62,7 +62,7 @@ export function AntiCopyShield() {
         } catch {
           /* clipboard permission denied */
         }
-        warn("Screen capture discouraged · SPEEDRISE content is protected.", true);
+        warn("Screen capture discouraged · SPEEDRISER content is protected.", true);
         return;
       }
 
@@ -74,8 +74,8 @@ export function AntiCopyShield() {
         e.preventDefault();
         warn(
           key === "p"
-            ? "Printing is disabled on SPEEDRISE · Share the link to revisit anytime."
-            : "Saving or viewing source is restricted on SPEEDRISE.",
+            ? "Printing is disabled on SPEEDRISER · Share the link to revisit anytime."
+            : "Saving or viewing source is restricted on SPEEDRISER.",
           key === "p",
         );
         return;
@@ -83,7 +83,7 @@ export function AntiCopyShield() {
 
       if ((key === "c" || key === "x" || key === "a") && !isEditableTarget(e.target)) {
         e.preventDefault();
-        warn("Copying is disabled on SPEEDRISE · Please respect original work.");
+        warn("Copying is disabled on SPEEDRISER · Please respect original work.");
       }
     };
 
@@ -118,7 +118,7 @@ export function AntiCopyShield() {
             <div className="rounded-3xl border-2 border-[#FFD23F]/60 bg-[#0A1120] px-8 py-6 text-center shadow-2xl">
               <ShieldCheck className="mx-auto h-10 w-10 text-[#FFD23F]" />
               <p className="mt-3 font-display text-lg font-black text-white">
-                SPEEDRISE Protected Content
+                SPEEDRISER Protected Content
               </p>
               <p className="mt-1 text-[13px] text-white/80">
                 Please share links freely instead of capturing or copying.

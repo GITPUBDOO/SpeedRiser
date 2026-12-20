@@ -385,7 +385,7 @@ export function Top20Client() {
       {/* EDITORIAL FOOTER */}
       <footer className="mt-12 border-t border-white/15 pt-5 text-[13px] leading-relaxed text-white">
         <p>
-          Published by <span className="font-bold text-[#FFD23F]">Riser&apos;s Desk · SPEEDRISE</span>. All championship points,
+          Published by <span className="font-bold text-[#FFD23F]">Riser&apos;s Desk · SPEEDRISER</span>. All championship points,
           constructor totals, and Grand Prix winners reflect the <span className="text-[#27F4D2]">official 2026 Formula 1 standings archive</span>. The Riser&apos;s Desk Index
           is an original editorial rubric combining points output, car-adjusted share, teammate delta, and season wins.
         </p>

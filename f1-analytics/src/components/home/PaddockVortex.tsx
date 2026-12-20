@@ -213,7 +213,7 @@ export function PaddockVortex() {
 
   return (
     <section
-      aria-label="SPEEDRISE 3D Orbital Showcase"
+      aria-label="SPEEDRISER 3D Orbital Showcase"
       className="sr-frame sr-snap relative mt-6 overflow-hidden rounded-[28px] bg-[#050406] lg:h-[560px] lg:min-h-[560px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

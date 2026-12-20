@@ -1,8 +1,8 @@
 // ============================================================
-// SPEEDRISE — Live Jolpica-Ergast Adapter → Native RawFeed
+// SPEEDRISER — Live Jolpica-Ergast Adapter → Native RawFeed
 // Pulls the latest concluded race (supports 2026, 2027, etc.)
 // and maps results, qualifying & pit stops straight into
-// SPEEDRISE's existing RawFeed format so runPipeline() works
+// SPEEDRISER's existing RawFeed format so runPipeline() works
 // automatically with zero manual pasting.
 // ============================================================
 import type { RawFeed, RawPitRow, RawQualiRow, RawResultRow } from "@/lib/engine/types";
@@ -82,7 +82,7 @@ export interface LiveRaceFetchResult {
 
 /**
  * Fetches the latest concluded race (or a specific year/round) from Jolpica-Ergast
- * and transforms it into SPEEDRISE's native RawFeed contract.
+ * and transforms it into SPEEDRISER's native RawFeed contract.
  */
 export async function fetchLiveRaceFeed(options?: { year?: string | number; round?: string | number }): Promise<LiveRaceFetchResult | null> {
   const year = options?.year ?? "current";

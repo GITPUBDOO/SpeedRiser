@@ -234,7 +234,7 @@ const momentumForecast: AnalyticsConfig = {
       verdictBadge: momentumIdx >= 78 ? "ELITE" : momentumIdx >= 58 ? "STRONG" : momentumIdx >= 42 ? "BALANCED" : momentumIdx >= 28 ? "COSTLY" : "SEVERE",
       body: [`Momentum Index for ${teams.map(t => getTeam(t).code).join(" / ")}: ${momentumIdx}/100 — from a ${Math.round(avg(formSeries.map(s => s.points[1])))} pts/round recent-form rate against a ${Math.round(avg(formSeries.map(s => s.points[5])))} season average.`,
         `The projection panel (step 3) is the actionable part: it prices the next two-to-eight rounds with the recency weighting that real form deserves.`,
-        `Forecasting creed: momentum tells you where the wave is going; the other SPEEDRISE tools tell you why the wave exists. Surf both.`],
+        `Forecasting creed: momentum tells you where the wave is going; the other SPEEDRISER tools tell you why the wave exists. Surf both.`],
       stats: [
         { label: "Recent form", value: `${Math.round(avg(formSeries.map(s => s.points[1])))} pts/round` },
         { label: "Season avg", value: `${Math.round(avg(formSeries.map(s => s.points[5])))} pts/round` },

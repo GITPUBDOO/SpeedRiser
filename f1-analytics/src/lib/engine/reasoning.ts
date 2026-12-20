@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — STAGE 4: REASONING
+// SPEEDRISER DATA ENGINE — STAGE 4: REASONING
 // The intelligence layer. Reads the integrated field the way an
 // analyst does — start, pace, strategy, pitwall, overtaking,
 // reliability, championship context, conditions — and writes a

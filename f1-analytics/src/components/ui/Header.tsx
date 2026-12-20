@@ -19,21 +19,13 @@ const SECTIONS = [
 
 function Logo() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5">
-      <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#E10600] to-[#FF4D42] shadow-[0_0_20px_rgba(225,6,0,0.5)]">
-        <motion.span
-          initial={{ x: "-120%" }} animate={{ x: "120%" }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", repeatDelay: 1.2 }}
-          className="absolute inset-y-0 w-1/2 skew-x-[-18deg] bg-white/25 blur-[2px]"
-        />
-        <Flag className="relative h-4 w-4 text-white" strokeWidth={2.6} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="font-display text-[16px] font-black tracking-[0.12em] text-white transition group-hover:text-glow-red">
-          SPEED<span className="text-gradient">RISE</span>
-        </span>
-        <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.3em] text-white/80">F1 Analytics</span>
-      </span>
+    <Link href="/" className="group flex items-center gap-2" aria-label="SpeedRiser Home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/speedriser-logo.png"
+        alt="SpeedRiser"
+        className="h-9 w-auto object-contain mix-blend-screen brightness-110 transition duration-300 group-hover:scale-[1.03]"
+      />
     </Link>
   );
 }

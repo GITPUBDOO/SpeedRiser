@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — STAGE 2: CLEANSE
+// SPEEDRISER DATA ENGINE — STAGE 2: CLEANSE
 // Accepts the raw feed exactly as race control / timing APIs
 // spit it out, and turns it into typed, trusted data.
 // Every repair, guess and drop is written to the log —

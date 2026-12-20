@@ -401,7 +401,7 @@ export default function DataLabPage() {
             { t: "1 · Ingest & Cleanse", d: "Names, teams, laps, gaps, statuses — normalised against the real 2026 entry list. Duplicate rows dropped, blanks repaired, tyre codes mapped.", c: "#8BFF6B" },
             { t: "2 · Integrate", d: "Stints built from the lap log, position curves forward-filled, pace stats computed, safety cars detected from the pace signature.", c: "#4D9FFF" },
             { t: "3 · Reason", d: "Eight analytical domains — start, pace, strategy, pitwall, overtaking, reliability, championship, conditions — each writes evidence-backed insights.", c: "#B29BFF" },
-            { t: "4 · Dispatch", d: "The bridges convert the reasoning into steps, charts and verdicts for every analytics product on SPEEDRISE — future tools plug in here.", c: "#FFD23F" },
+            { t: "4 · Dispatch", d: "The bridges convert the reasoning into steps, charts and verdicts for every analytics product on SPEEDRISER — future tools plug in here.", c: "#FFD23F" },
           ].map((s, i) => (
             <motion.div key={s.t} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.1 }}
               className="glass rounded-2xl p-5">

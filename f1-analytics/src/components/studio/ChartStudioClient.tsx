@@ -80,7 +80,7 @@ const TEMPLATES: Template[] = [
     scope: "top5",
     metric: "points",
     title: "2026 Drivers' Championship — Top 5",
-    subtitle: "Official points total across 23 Grands Prix · SPEEDRISE Chart Studio",
+    subtitle: "Official points total across 23 Grands Prix · SPEEDRISER Chart Studio",
     accent: "#27F4D2",
   },
   {
@@ -93,7 +93,7 @@ const TEMPLATES: Template[] = [
     scope: "top5",
     metric: "share",
     title: "2026 Constructors' Share — Top 5",
-    subtitle: "Percentage of total season points scored · SPEEDRISE Chart Studio",
+    subtitle: "Percentage of total season points scored · SPEEDRISER Chart Studio",
     accent: "#FFD23F",
   },
   {
@@ -248,7 +248,7 @@ export default function ChartStudioClient() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `speedrise-${activeTplId}.csv`;
+    a.download = `speedriser-${activeTplId}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -263,7 +263,7 @@ export default function ChartStudioClient() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `speedrise-${activeTplId}.svg`;
+    a.download = `speedriser-${activeTplId}.svg`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -276,7 +276,7 @@ export default function ChartStudioClient() {
       "",
       ...chartRows.map((r, i) => `${i + 1}. ${r.name} (${r.short}): ${r.value}${unit}`),
       "",
-      "Built in SPEEDRISE Chart Studio",
+      "Built in SPEEDRISER Chart Studio",
     ];
     navigator.clipboard?.writeText(lines.join("\n"));
     setCopied(true);
@@ -289,7 +289,7 @@ export default function ChartStudioClient() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-2 sm:px-6">
       <SplitHero
         imageSrc={IMG.hubs["cars-garage"]}
-        imageAlt="SPEEDRISE Customizable Chart Studio"
+        imageAlt="SPEEDRISER Customizable Chart Studio"
         accent="#FFD23F"
         imageBadge={`Custom Studio · $${PRICE_PER_PRODUCT}`}
         imageBadgeColor="#FFD23F"
@@ -298,7 +298,7 @@ export default function ChartStudioClient() {
           Customizable Product · ${PRICE_PER_PRODUCT}
         </span>
         <h1 className="mt-4 font-display text-[30px] font-black leading-[1.06] tracking-tight text-white sm:text-[38px]">
-          SPEEDRISE<br />
+          SPEEDRISER<br />
           <span className="text-gradient">Chart Studio.</span>
         </h1>
         <p className="mt-3 text-[13.5px] leading-relaxed text-white/80">

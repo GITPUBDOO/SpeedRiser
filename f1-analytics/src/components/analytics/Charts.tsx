@@ -35,7 +35,7 @@ const fadeUp = {
   transition: { duration: 0.55, ease: "easeOut" as const },
 };
 
-// every chart kind explains itself — no orphan visuals on SPEEDRISE
+// every chart kind explains itself — no orphan visuals on SPEEDRISER
 export const CHART_CAPTIONS: Record<ChartSpec["kind"], string> = {
   line: "How to read — the line traces each series across the X axis; dips are weak rounds, crests are strong ones. Hover any point for the exact figure.",
   wave: "How to read — live telemetry trace: crisp stepped lines reveal exact shifts in pace and momentum at every point. Hover for exact readings.",

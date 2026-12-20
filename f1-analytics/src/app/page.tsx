@@ -438,7 +438,7 @@ export default function Home() {
         </div>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
-          {/* featured — 60/40 SPEEDRISE Standard */}
+          {/* featured — 60/40 SPEEDRISER Standard */}
           <motion.article {...fadeUp} className="sr-frame group overflow-hidden rounded-3xl border border-white/10 bg-[#0B1220]/90 lg:col-span-2 lg:grid lg:min-h-[420px] lg:grid-cols-5">
             <div className="relative min-h-[240px] overflow-hidden lg:col-span-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -559,14 +559,14 @@ export default function Home() {
           <span className="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent" />
           <span className="text-[12px] uppercase tracking-[0.2em] text-white/75">click a portrait · glassy dossier opens</span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="nice-scroll -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
           {DRIVERS.slice(0, 10).map((d, i) => {
             const photo = IMG.drivers[d.code];
             return (
               <motion.button key={d.code} onClick={() => open(d.code)}
                 initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }}
                 transition={{ delay: i * 0.05, duration: 0.5 }}
-                className="lift group relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 text-left"
+                className="lift group relative aspect-[3/4] w-[62vw] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 text-left sm:w-auto sm:max-w-none sm:shrink"
                 style={{ background: photo ? undefined : `linear-gradient(165deg, ${d.color}33, #0A1120 78%)`, boxShadow: `0 12px 34px rgba(3,8,18,0.55)` }}>
                 {photo && (
                   // eslint-disable-next-line @next/next/no-img-element

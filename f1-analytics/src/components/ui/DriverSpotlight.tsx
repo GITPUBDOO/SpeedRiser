@@ -72,16 +72,16 @@ export function SpotlightProvider({ children }: { children: React.ReactNode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#030509]/85 p-3 backdrop-blur-xl sm:p-6"
+            className="fixed inset-0 z-[80] flex items-end justify-center bg-[#030509]/85 backdrop-blur-xl sm:items-center sm:p-6"
             onClick={() => setCode(null)}
           >
             <motion.div
-              initial={{ scale: 0.94, y: 28, opacity: 0 }}
+              initial={{ scale: 0.96, y: 56, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.95, y: 18, opacity: 0 }}
+              exit={{ scale: 0.97, y: 40, opacity: 0 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
               onClick={e => e.stopPropagation()}
-              className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[26px] border-2"
+              className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[28px] border-2 border-b-0 sm:max-h-[90vh] sm:rounded-[26px] sm:border-b-2"
               style={{
                 borderColor: d.color,
                 background: "linear-gradient(155deg, rgba(14,20,34,0.99), rgba(7,11,20,0.99))",

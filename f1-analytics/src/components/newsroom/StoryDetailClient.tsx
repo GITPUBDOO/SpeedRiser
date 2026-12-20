@@ -72,7 +72,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
         <Newspaper className="h-11 w-11 text-white/75" />
         <h1 className="font-display text-2xl font-black text-white">Story rotated off the live wire</h1>
         <p className="max-w-md text-[13.5px] leading-relaxed text-white/85">
-          The live newsroom refreshes automatically as new F1 stories arrive. Head back to the Newsroom to read the latest SPEEDRISE briefings.
+          The live newsroom refreshes automatically as new F1 stories arrive. Head back to the Newsroom to read the latest SPEEDRISER briefings.
         </p>
         <Link
           href="/newsroom"
@@ -86,7 +86,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
 
   const publishedLabel = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    : "SPEEDRISE Archive";
+    : "SPEEDRISER Archive";
 
   const copyAllShots = () => {
     const caption = [
@@ -94,7 +94,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
       ``,
       ...article.pitstopShots.map(s => `${s.num} · ${s.kicker.toUpperCase()}: ${s.body}`),
       ``,
-      `Read the full breakdown on SPEEDRISE · #F1 #Formula1 #SPEEDRISE`,
+      `Read the full breakdown on SPEEDRISER · #F1 #Formula1 #SPEEDRISER`,
     ].join("\n");
     void copyShot("all", caption);
   };
@@ -158,7 +158,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
           {/* impact bar */}
           <div className="mt-6 rounded-2xl border border-white/10 bg-[#070C18]/65 p-4">
             <div className="flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.18em]">
-              <span className="text-white/85">SPEEDRISE Relevance &amp; Impact Score</span>
+              <span className="text-white/85">SPEEDRISER Relevance &amp; Impact Score</span>
               <span className="font-mono text-[15px] text-[#27F4D2]">
                 <Odometer value={article.importanceScore} suffix="/100" />
               </span>
@@ -273,7 +273,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
                     {shot.num} · {shot.kicker}
                   </span>
                   <button
-                    onClick={() => void copyShot(shot.num, `${shot.kicker.toUpperCase()} — ${shot.body}\n\nvia SPEEDRISE`)}
+                    onClick={() => void copyShot(shot.num, `${shot.kicker.toUpperCase()} — ${shot.body}\n\nvia SPEEDRISER`)}
                     aria-label={`Copy ${shot.kicker}`}
                     className="rounded-full p-1 text-white/75 transition hover:bg-white/10 hover:text-white"
                   >
@@ -353,11 +353,11 @@ export function StoryDetailClient({ slug }: { slug: string }) {
         </div>
       </motion.section>
 
-      {/* MORE INSIDE SPEEDRISE */}
+      {/* MORE INSIDE SPEEDRISER */}
       {related.length > 0 && (
         <section className="mt-10">
           <p className="mb-4 flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.24em] text-white/80">
-            <TrendingUp className="h-3.5 w-3.5 text-[#27F4D2]" /> More from SPEEDRISE Newsroom
+            <TrendingUp className="h-3.5 w-3.5 text-[#27F4D2]" /> More from SPEEDRISER Newsroom
           </p>
           <div className="grid gap-3 md:grid-cols-3">
             {related.map(item => (
@@ -382,7 +382,7 @@ export function StoryDetailClient({ slug }: { slug: string }) {
       {/* SUBTLE SOURCE ATTRIBUTION AT BOTTOM */}
       <footer className="mt-10 border-t border-white/15 pt-5 text-[12.5px] leading-relaxed text-white/95">
         <p>
-          Original briefing and <span className="font-semibold text-[#FFD23F]">Pitstop Shots</span> written by <span className="font-bold text-white">SPEEDRISE</span> using 2026 season benchmarks.
+          Original briefing and <span className="font-semibold text-[#FFD23F]">Pitstop Shots</span> written by <span className="font-bold text-white">SPEEDRISER</span> using 2026 season benchmarks.
           {" "}Original reporting reference:{" "}
           <a
             href={article.sourceUrl}

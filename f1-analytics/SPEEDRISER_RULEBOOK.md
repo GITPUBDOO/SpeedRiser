@@ -1,6 +1,6 @@
-# SPEEDRISE Design & Engineering Rulebook
+# SPEEDRISER Design & Engineering Rulebook
 
-These are the **permanent, non-negotiable standards** for every page, container, chart, and feature in **SPEEDRISE**.
+These are the **permanent, non-negotiable standards** for every page, container, chart, and feature in **SPEEDRISER**.
 
 ---
 
@@ -60,7 +60,7 @@ Apply **one pure solid color per item/heading** — never mix gradients on text 
 ---
 
 ## 6. Branding & Plan Gating
-- **Brand Names:** `SPEEDRISE`, `Riser's Analytics`, `Riser's Desk`, `The Briefing`, `Pitstop Shots`, `The Thin Line`, `The Crystal Lap`, `Lab Check`, **`Mr. Prix`** *(always with period after `Mr.`)*, `Voices of Formula 1`, `Paddock Pulse`.
+- **Brand Names:** `SPEEDRISER`, `Riser's Analytics`, `Riser's Desk`, `The Briefing`, `Pitstop Shots`, `The Thin Line`, `The Crystal Lap`, `Lab Check`, **`Mr. Prix`** *(always with period after `Mr.`)*, `Voices of Formula 1`, `Paddock Pulse`.
 - **Driver Portraits:** 100% local verified solo headshots under `public/images/drivers/` — never crop faces with overlaid badges or bottom stat bars.
 - **Chart Customization, Catalogue PDF Print & Share:**
   - Unlocked for **`$4` Single Product** (`owned.length > 0`) **and** **`$18/month` Pro** (`premium`).

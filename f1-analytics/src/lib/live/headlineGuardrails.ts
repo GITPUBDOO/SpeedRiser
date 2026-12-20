@@ -1,7 +1,7 @@
 // ============================================================
-// SPEEDRISE — Editorial Headline Rewriter & Safety Guardrails
+// SPEEDRISER — Editorial Headline Rewriter & Safety Guardrails
 // Turns bloated RSS wire titles into sleek, curious, readable
-// SPEEDRISE headlines (≤ 68 chars) while strictly protecting
+// SPEEDRISER headlines (≤ 68 chars) while strictly protecting
 // factual accuracy and the dignity of every person involved.
 // ============================================================
 import { DRIVERS, TEAMS } from "@/lib/f1data";
@@ -104,7 +104,7 @@ export function rewriteHeadlineWithGuardrails(
   let sleek = base;
   let wasRewritten = base !== originalTitle;
 
-  // Stage 3: Craft sleek, curious SPEEDRISE headlines for bloated or formulaic wire titles
+  // Stage 3: Craft sleek, curious SPEEDRISER headlines for bloated or formulaic wire titles
   if (drivers.length >= 2 && /head-to-head|team ?mates|battle|duel|versus|\bvs\b/.test(lower)) {
     sleek = team
       ? `${drivers[0]} vs ${drivers[1]}: Can ${team} Unlock More in 2027?`

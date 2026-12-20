@@ -120,7 +120,7 @@ async function fetchFeed(source: OfficialNewsSource, fetchedAt: string) {
     const res = await fetch(source.feedUrl, {
       signal: controller.signal,
       next: { revalidate: 300 },
-      headers: { "User-Agent": "SPEEDRISE-Newsroom/1.0 (+https://formula1.com)" },
+      headers: { "User-Agent": "SPEEDRISER-Newsroom/1.0 (+https://formula1.com)" },
     });
     if (!res.ok) return { ok: false, source, items: [] as RawNewsCandidate[] };
     const xml = await res.text();
@@ -140,7 +140,7 @@ export async function GET() {
   const sourceHealth = results.map(r => ({ id: r.source.id, name: r.source.name, ok: r.ok }));
 
   if (candidates.length === 0) {
-    // Graceful fallback to SPEEDRISE's verified archive so the Newsroom is never empty
+    // Graceful fallback to SPEEDRISER's verified archive so the Newsroom is never empty
     const fallbackArticles = NEWS.map((n, i) => {
       const desk = (i === 0 ? "Drivers & Market" : i === 1 ? "Tech & Aero" : "Race Weekend") as NewsDesk;
       const guarded = rewriteHeadlineWithGuardrails(n.title, desk);

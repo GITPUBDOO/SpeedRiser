@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — Core F1 2026 season data
+// SPEEDRISER — Core F1 2026 season data
 // Driver and team standings checked against Formula 1 on 2026-12-11.
 // Round-by-round curves: modelled deterministically from official
 // season totals for visualisation (marked where used).

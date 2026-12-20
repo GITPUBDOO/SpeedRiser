@@ -29,6 +29,8 @@ import {
   LayoutGrid,
   Printer,
   Share2,
+  Maximize2,
+  Minimize2,
   Check,
   Lock,
   Crown,
@@ -468,12 +470,16 @@ export function CustomChart12Renderer({
 export function StepCatalogueRail({
   activeChart,
   activeColor,
+  expanded,
+  onToggleExpand,
   onSelectChart,
   onSelectColor,
   stepTitle,
 }: {
   activeChart: Chart12Id;
   activeColor: string;
+  expanded: boolean;
+  onToggleExpand: () => void;
   onSelectChart: (id: Chart12Id) => void;
   onSelectColor: (hex: string) => void;
   stepTitle: string;
@@ -498,7 +504,7 @@ export function StepCatalogueRail({
       const url = typeof window !== "undefined" ? window.location.href : "";
       try {
         if (navigator.share) await navigator.share({ title: stepTitle, url });
-        else await navigator.clipboard.writeText(`${stepTitle} — SPEEDRISE ${url}`);
+        else await navigator.clipboard.writeText(`${stepTitle} — SPEEDRISER ${url}`);
         setShared(true);
         setTimeout(() => setShared(false), 1800);
       } catch {
@@ -538,10 +544,32 @@ export function StepCatalogueRail({
         <BarChart3 className="h-3.5 w-3.5" />
       </button>
 
+      {/* Expand Chart to 70% View Toggle (Desktop split-screen only — mobile is already 100% full width) */}
+      <button
+        type="button"
+        onClick={() => requirePaid(onToggleExpand)}
+        title={
+          unlocked
+            ? expanded
+              ? "Return to 60/40 view"
+              : "Expand chart to 70% view"
+            : "Expand 70% view ($4 / $18)"
+        }
+        aria-label={expanded ? "Restore 60/40 view" : "Expand chart to 70% view"}
+        className="hidden h-8 w-8 items-center justify-center rounded-xl border transition hover:scale-105 lg:flex"
+        style={{
+          borderColor: expanded && unlocked ? "#FACC15" : "rgba(255,255,255,0.15)",
+          background: expanded && unlocked ? "#FACC1524" : "rgba(255,255,255,0.04)",
+          color: expanded && unlocked ? "#FACC15" : "#E5E7EB",
+        }}
+      >
+        {expanded && unlocked ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+      </button>
+
       <span className="hidden h-px w-6 bg-white/15 lg:block" />
 
-      {/* 6 pure solid color dots */}
-      <div className="hidden grid-cols-2 gap-1.5 lg:grid">
+      {/* 6 pure solid color dots — visible on BOTH mobile (horizontal) & desktop (2×3) */}
+      <div className="flex flex-row items-center gap-1.5 lg:grid lg:grid-cols-2">
         {SIX_COLORS.map(sw => (
           <button
             key={sw.hex}
@@ -589,7 +617,7 @@ export function StepCatalogueRail({
             initial={{ opacity: 0, scale: 0.94, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 6 }}
-            className="absolute right-2 top-12 z-40 w-[330px] rounded-2xl border-2 border-[#22C55E] bg-[#0B1220] p-4 shadow-[0_28px_70px_rgba(0,0,0,0.88)] lg:left-12 lg:right-auto lg:top-2"
+            className="absolute right-1 top-14 z-40 w-[min(330px,90vw)] rounded-2xl border-2 border-[#22C55E] bg-[#0B1220] p-4 shadow-[0_28px_70px_rgba(0,0,0,0.88)] lg:left-12 lg:right-auto lg:top-2"
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-bold uppercase text-[#22C55E]">
@@ -651,7 +679,7 @@ export function StepCatalogueRail({
             initial={{ opacity: 0, scale: 0.94, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 6 }}
-            className="absolute right-2 top-12 z-40 w-[268px] rounded-2xl border-2 border-[#FACC15] bg-[#0B1220] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.88)] lg:left-12 lg:right-auto lg:top-2"
+            className="absolute right-1 top-14 z-40 w-[min(268px,88vw)] rounded-2xl border-2 border-[#FACC15] bg-[#0B1220] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.88)] lg:left-12 lg:right-auto lg:top-2"
           >
             <button onClick={() => setShowGate(false)} className="absolute right-2.5 top-2.5 rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white">
               <X className="h-3.5 w-3.5" />
@@ -684,3 +712,4 @@ export function StepCatalogueRail({
     </div>
   );
 }
+

@@ -29,7 +29,7 @@ export function PaddockPulseHome() {
         </Link>
       </div>
       <p className="mt-1.5 text-[13px] text-white/80">
-        Curated official F1, FIA, team &amp; driver social channels — paired with original SPEEDRISE context and linked straight to analytics.
+        Curated official F1, FIA, team &amp; driver social channels — paired with original SPEEDRISER context and linked straight to analytics.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

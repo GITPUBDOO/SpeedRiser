@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE · RISER'S DESK — Top 20 F1 Drivers of 2026
+// SPEEDRISER · RISER'S DESK — Top 20 F1 Drivers of 2026
 // Original editorial ranking powered by official 2026 standings
 // and verified race winners (f1data.ts + dataSources.ts),
 // adjusted transparently for car strength and teammate delta.

@@ -9,6 +9,7 @@ import { SpotlightProvider } from "@/components/ui/DriverSpotlight";
 import { PremiumProvider } from "@/components/ui/Premium";
 import { MotionShell } from "@/components/ui/MotionShell";
 import { QuickDock } from "@/components/ui/QuickDock";
+import { MobileTabBar } from "@/components/ui/MobileTabBar";
 import { AntiCopyShield } from "@/components/ui/AntiCopyShield";
 
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], style: ["normal", "italic"] });
@@ -17,19 +18,19 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], 
 const spaceGrotesk = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: "SPEEDRISE — Formula 1 Analytics, Beautifully Decoded",
-  description: "SPEEDRISE is a premier Formula 1 media & analytics brand: Riser's Analytics, Riser's Desk, The Briefing & Pitstop Shots, live 2026/2027 race calendar, and Data Lab — the grid, beautifully decoded.",
+  title: "SPEEDRISER — Formula 1 Analytics, Beautifully Decoded",
+  description: "SPEEDRISER is a premier Formula 1 media & analytics brand: Riser's Analytics, Riser's Desk, The Briefing & Pitstop Shots, live 2026/2027 race calendar, and Data Lab — the grid, beautifully decoded.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${josefin.variable} ${mono.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <div className="speedrise-bg" />
-        <div className="speedrise-grid" />
+        <div className="speedriser-bg" />
+        <div className="speedriser-grid" />
         {/* Stepped center-stage architectural wings (wide monitors) */}
         <div aria-hidden="true" className="stage-wing stage-wing-left">
-          <span className="stage-wing-label">SPEEDRISE · TELEMETRY STAGE</span>
+          <span className="stage-wing-label">SPEEDRISER · TELEMETRY STAGE</span>
         </div>
         <div aria-hidden="true" className="stage-wing stage-wing-right">
           <span className="stage-wing-label">F1 2026–2027 · RISER&apos;S DESK</span>
@@ -40,9 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <PremiumProvider>
                 <SpotlightProvider>
                   <Header />
-                  <main className="flex-1">{children}</main>
+                  <main className="flex-1 pb-20 sm:pb-0">{children}</main>
                   <Footer />
                   <QuickDock />
+                  <MobileTabBar />
                   <AntiCopyShield />
                 </SpotlightProvider>
               </PremiumProvider>

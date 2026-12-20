@@ -25,7 +25,7 @@ const Ctx = createContext<PremiumCtx>({
 });
 export const usePremium = () => useContext(Ctx);
 
-const KEY = "speedrise-premium-v1";
+const KEY = "speedriser-premium-v1";
 
 export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PremiumState>({ all: false, owned: [] });

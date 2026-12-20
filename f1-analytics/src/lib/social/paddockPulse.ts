@@ -1,8 +1,8 @@
 // ============================================================
-// SPEEDRISE — Paddock Pulse (Curated Social Index)
+// SPEEDRISER — Paddock Pulse (Curated Social Index)
 // Adapted from SpeedersLane's copyright-safe architecture:
 // Stores verified HTTPS profile/post links + metadata paired
-// with original SPEEDRISE editorial context notes.
+// with original SPEEDRISER editorial context notes.
 // ============================================================
 
 export type SocialPlatform = "X" | "Instagram" | "Threads" | "Facebook";

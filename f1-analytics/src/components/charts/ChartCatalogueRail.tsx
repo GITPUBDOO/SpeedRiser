@@ -93,7 +93,7 @@ export function ChartCatalogueRail({
       return;
     }
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const shareText = `${productName} — customized on SPEEDRISE Analytics`;
+    const shareText = `${productName} — customized on SPEEDRISER Analytics`;
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({ title: productName, text: shareText, url });
@@ -152,8 +152,8 @@ export function ChartCatalogueRail({
 
       <span className="hidden h-px w-6 bg-white/10 lg:block" />
 
-      {/* 6 pure color dots */}
-      <div className="hidden grid-cols-2 gap-1.5 lg:grid">
+      {/* 6 pure color dots — visible on BOTH mobile & desktop */}
+      <div className="flex flex-row items-center gap-1.5 lg:grid lg:grid-cols-2">
         {SWATCHES.map(sw => {
           const active = unlocked && activeColor === sw.hex;
           return (
@@ -208,7 +208,7 @@ export function ChartCatalogueRail({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 6 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-2 top-12 z-40 w-[265px] rounded-2xl border-2 border-[#FACC15] bg-[#0B1220] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] lg:left-12 lg:right-auto lg:top-4"
+            className="absolute right-1 top-14 z-40 w-[min(265px,88vw)] rounded-2xl border-2 border-[#FACC15] bg-[#0B1220] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] lg:left-12 lg:right-auto lg:top-4"
           >
             <button
               onClick={() => setShowGate(false)}

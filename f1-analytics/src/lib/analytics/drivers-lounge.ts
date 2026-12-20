@@ -463,7 +463,7 @@ const teammateDuel: AnalyticsConfig = {
       body: [
         `In the ${t.name} garage, ${a.name} (${a.points} pts) and ${b.name} (${b.points} pts) split the season at ${Math.round((a.points / Math.max(1, a.points + b.points)) * 100)}% / ${Math.round((b.points / Math.max(1, a.points + b.points)) * 100)}% — the same car, two careers.`,
         `The duel's steps tell the complete story: Saturdays (${qualiSplit}% to ${a.code}), the round scoreboard (step 2), the momentum swing (step 4) and the craft radar (step 5) all feed the alpha dial.`,
-        `This is the purest tool on SPEEDRISE: no car gap, no strategy excuse, no track sympathy — just the question every paddock journalist asks every Thursday.`,
+        `This is the purest tool on SPEEDRISER: no car gap, no strategy excuse, no track sympathy — just the question every paddock journalist asks every Thursday.`,
       ],
       stats: [
         { label: "Points split", value: `${a.points} : ${b.points}` },

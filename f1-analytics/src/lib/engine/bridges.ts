@@ -1,8 +1,8 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — STAGE 5: PRODUCT BRIDGES
+// SPEEDRISER DATA ENGINE — STAGE 5: PRODUCT BRIDGES
 // The dispatch layer. Converts the reasoned race intelligence
 // into steps, charts and verdicts for EVERY analytics product
-// on SPEEDRISE. Data-driven and pluggable: each product
+// on SPEEDRISER. Data-driven and pluggable: each product
 // declares its six "views" (chart factory + insight domain);
 // dispatch() renders the rest. A future tool registers its
 // views and the whole pipeline picks it up automatically.

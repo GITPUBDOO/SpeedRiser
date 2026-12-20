@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     const stripe = new Stripe(secretKey);
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
     const itemName =
-      plan.id === "single" && body.productName ? `${body.productName} — SPEEDRISE` : plan.name;
+      plan.id === "single" && body.productName ? `${body.productName} — SPEEDRISER` : plan.name;
 
     const session = await stripe.checkout.sessions.create({
       mode: plan.mode,

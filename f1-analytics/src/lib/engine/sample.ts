@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — SAMPLE FEED
+// SPEEDRISER DATA ENGINE — SAMPLE FEED
 // A fully synthetic demo race on the 2026 grid, generated
 // deterministically so the Data Lab can demonstrate every
 // pipeline stage end-to-end. Clearly marked as synthetic —
@@ -150,14 +150,14 @@ export function buildSampleFeed(): RawFeed {
   return {
     season: 2026, round: "SAMPLE",
     raceName: "Sample Grand Prix (synthetic demo)",
-    circuit: "Speedrise Demo Circuit",
+    circuit: "SpeedRiser Demo Circuit",
     date: "demo feed",
     weather: "Clear", airTemp: "24°C", trackTemp: "41°C",
     results, quali, pitStops: pits, laps,
     notes: [
       "SYNTHETIC FEED — generated for the Data Lab demo; not an official race result.",
       "Replace this JSON with real classification / quali / pit / lap data after any race.",
-      "Headline 2026 season stats elsewhere on SPEEDRISE remain the official figures.",
+      "Headline 2026 season stats elsewhere on SPEEDRISER remain the official figures.",
     ],
   };
 }

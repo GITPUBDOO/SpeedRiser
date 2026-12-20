@@ -35,7 +35,7 @@ function loadRazorpayScript(): Promise<boolean> {
 export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProduct?: string }) {
   const { premium, owned, unlockAll, unlockProduct } = usePremium();
   const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [planId, setPlanId] = useState<PlanId>("pro_monthly");
+  const [planId, setPlanId] = useState<PlanId>("bundle_6");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
@@ -127,7 +127,7 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: "SPEEDRISE Analytics",
+        name: "SPEEDRISER Analytics",
         description: order.description,
         order_id: order.orderId,
         prefill: { email: user?.email ?? "" },
@@ -148,11 +148,11 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
           });
           const vData = (await vRes.json()) as { verified?: boolean; error?: string };
           if (vRes.ok && vData.verified) {
-            if (planId === "pro_monthly") unlockAll();
+            if (planId === "bundle_6") unlockAll();
             else unlockProduct(defaultProduct);
             if (user) {
               await saveEntitlements(user.uid, {
-                premium: planId === "pro_monthly" ? true : premium,
+                premium: planId === "bundle_6" ? true : premium,
                 owned: planId === "single" ? [...new Set([...owned, defaultProduct])] : owned,
                 email: user.email,
                 provider: "razorpay",
@@ -213,14 +213,14 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         {[
           {
             id: "single" as PlanId,
-            title: "Single Product ($4 · ₹349)",
-            desc: `Unlocks ${defaultProduct} + Chart Catalogue rail + exact PDF print.`,
+            title: "Pick 1 · $4 once (₹349)",
+            desc: `Lifetime unlock of ${defaultProduct} + 12-chart customizer + 70% view + PDF print.`,
             accent: "#F97316",
           },
           {
-            id: "pro_monthly" as PlanId,
-            title: "Pro Monthly ($18/mo · ₹1,499/mo)",
-            desc: "Unlocks ALL Riser's Analytics, Charts Catalogue & unlimited PDFs.",
+            id: "bundle_6" as PlanId,
+            title: "Pick Any 6 · $18 once (₹1,499)",
+            desc: "$24 value → save $6 (25% off). Choose any 6 products forever + 12-chart customizer + PDF print.",
             accent: "#FACC15",
           },
         ].map(p => {

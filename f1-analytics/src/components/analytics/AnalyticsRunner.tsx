@@ -92,6 +92,7 @@ function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<Anal
   const stepAccent = ["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6];
   const [selectedChart, setSelectedChart] = useState<Chart12Id>("auto");
   const [selectedColor, setSelectedColor] = useState<string>(stepAccent);
+  const [expanded, setExpanded] = useState(false);
   const normalizedData = useMemo(
     () => extractChartData(step.chart, selectedColor),
     [step.chart, selectedColor],
@@ -116,12 +117,18 @@ function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<Anal
         )}
       </div>
 
-      {/* Rulebook #3: ONE unified .sr-frame container · Chart (3:2) | 12-Chart Rail | Text Pane */}
+      {/* Rulebook #3: ONE unified .sr-frame container · Chart (60% or 70% expanded) | 12-Chart Rail | Text Pane */}
       <div className="sr-frame rounded-3xl bg-[#0B1220]/95">
-        <div className="grid items-stretch gap-0 lg:grid-cols-[minmax(0,3fr)_56px_minmax(0,2fr)]">
-          {/* LEFT 60%: standard 3:2 live chart pane (default OR any of 12 custom charts!) */}
-          <div className="flex flex-col justify-center bg-[#0A101B] p-4 sm:p-5 lg:rounded-l-3xl">
-            <div className="aspect-[3/2] w-full">
+        <div
+          className={`grid items-stretch gap-0 transition-all duration-300 ${
+            expanded
+              ? "lg:grid-cols-[minmax(0,7fr)_56px_minmax(0,3fr)]"
+              : "lg:grid-cols-[minmax(0,3fr)_56px_minmax(0,2fr)]"
+          }`}
+        >
+          {/* LEFT 60% (or 70% expanded): tight edge-hugging chart pane keeping crisp inner border */}
+          <div className="flex flex-col bg-[#0A101B] p-1.5 sm:p-2 lg:rounded-l-3xl">
+            <div className={`h-full w-full flex-1 ${expanded ? "min-h-[440px] lg:min-h-[500px]" : "min-h-[380px] lg:min-h-[450px]"}`}>
               {selectedChart === "auto" ? (
                 <ChartRender spec={step.chart} />
               ) : (
@@ -135,10 +142,12 @@ function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<Anal
             </div>
           </div>
 
-          {/* MIDDLE: 12-Chart Categorized Rail + 6 Colors + Print PDF + Share */}
+          {/* MIDDLE: 12-Chart Categorized Rail + 70% Expand + 6 Colors + Print PDF + Share */}
           <StepCatalogueRail
             activeChart={selectedChart}
             activeColor={selectedColor}
+            expanded={expanded}
+            onToggleExpand={() => setExpanded(e => !e)}
             onSelectChart={setSelectedChart}
             onSelectColor={setSelectedColor}
             stepTitle={step.title}
@@ -274,7 +283,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
     y += 170;
     doc.setTextColor(130); doc.setFontSize(8);
     doc.text("Headline stats: official F1 2026 figures. Round-by-round detail: modelled from official totals for visualisation.", 44, 812);
-    doc.save(`speedrise-${config.id}-report.pdf`);
+    doc.save(`speedriser-${config.id}-report.pdf`);
     setDone(true); setTimeout(() => setDone(false), 2600);
   };
 

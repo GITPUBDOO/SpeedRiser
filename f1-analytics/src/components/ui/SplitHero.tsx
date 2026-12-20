@@ -14,7 +14,7 @@ export interface SplitHeroProps {
 }
 
 /**
- * Reusable SPEEDRISE 540px · 60% Bright Image / 40% Text Hero.
+ * Reusable SPEEDRISER 540px · 60% Bright Image / 40% Text Hero.
  * Single source of truth for hero geometry, glow, motion, and responsive behavior.
  */
 export function SplitHero({

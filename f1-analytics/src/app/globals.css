@@ -85,7 +85,7 @@ h3:hover {
 ::selection { background: rgba(39, 244, 210, 0.32); color: #fff; }
 
 /* ---------- global backdrop ---------- */
-.speedrise-bg {
+.speedriser-bg {
   position: fixed; inset: -10%; z-index: -2; pointer-events: none;
   background:
     radial-gradient(1100px 500px at 85% -10%, rgba(225,6,0,0.16), transparent 60%),
@@ -94,7 +94,7 @@ h3:hover {
     var(--navy-900);
   animation: ambient-drift 22s ease-in-out infinite;
 }
-.speedrise-grid {
+.speedriser-grid {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
   background-image:
     linear-gradient(rgba(120,150,200,0.05) 1px, transparent 1px),
@@ -237,7 +237,7 @@ h3:hover {
   50% { opacity: 1; }
 }
 
-/* SPEEDRISE animated dual-tone frame (inspired by SpeedersLane .rw-frame) */
+/* SPEEDRISER animated dual-tone frame (inspired by SpeedersLane .rw-frame) */
 @layer components {
   .sr-frame {
     position: relative;
@@ -365,7 +365,7 @@ img {
     display: none !important;
   }
   body::before {
-    content: "© 2026 SPEEDRISE Analytics — Protected Original Content. Printing is disabled. Please visit SPEEDRISE online and share links freely.";
+    content: "© 2026 SPEEDRISER Analytics — Protected Original Content. Printing is disabled. Please visit SPEEDRISER online and share links freely.";
     display: block !important;
     padding: 80px 32px;
     text-align: center;

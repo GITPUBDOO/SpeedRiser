@@ -90,7 +90,7 @@ export function QuickDock() {
 
   if (hidden) {
     return (
-      <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2">
+      <div className="fixed bottom-4 left-1/2 z-[60] hidden -translate-x-1/2 sm:block">
         <button
           onClick={() => setHidden(false)}
           className="flex items-center gap-2 rounded-full border border-[#4D9FFF]/55 bg-[#0C224A]/75 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-wider text-white shadow-[0_10px_30px_rgba(0,0,0,0.55),0_0_18px_rgba(77,159,255,0.28)] backdrop-blur-xl transition hover:border-[#27F4D2] hover:text-[#27F4D2]"
@@ -103,7 +103,7 @@ export function QuickDock() {
   }
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 px-3">
+    <div className="fixed bottom-4 left-1/2 z-[60] hidden -translate-x-1/2 px-3 sm:block">
       {/* Upward 3×3 Sections Switcher */}
       <AnimatePresence>
         {menuOpen && (

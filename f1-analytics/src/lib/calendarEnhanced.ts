@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — Enhanced Race Calendar Dataset (2026 + 2027)
+// SPEEDRISER — Enhanced Race Calendar Dataset (2026 + 2027)
 // Combines OFFICIAL_2026_RACES (verified winners & dates),
 // RACES_2026 narratives, F1 logistics context, and the
 // provisional 24-race 2027 calendar grouped month-by-month

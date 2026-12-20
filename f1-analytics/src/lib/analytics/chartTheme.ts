@@ -1,7 +1,7 @@
 // ============================================================
-// SPEEDRISE — CHART COLOR DOCTRINE
+// SPEEDRISER — CHART COLOR DOCTRINE
 // One color, one meaning. No rainbow soup: every hue on a
-// SPEEDRISE chart carries a defined usage, so a reader learns
+// SPEEDRISER chart carries a defined usage, so a reader learns
 // the palette once and reads every product faster.
 // ============================================================
 

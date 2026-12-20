@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — Editorial & Journalism Reasoning Engine v3
+// SPEEDRISER — Editorial & Journalism Reasoning Engine v3
 // Diversified, non-templated writing using 5 distinct desk
 // voices seeded deterministically per story slug. Weaves in
 // REAL 2026 stats, exact GP wins, teammate gaps & quotes.
@@ -319,7 +319,7 @@ export function buildEditorialArticle(item: VerifiedNewsItem, allItems: Verified
     {
       num: "06",
       kicker: "The Call",
-      title: "SPEEDRISE 2027 prediction",
+      title: "SPEEDRISER 2027 prediction",
       body: primaryTeam && primaryTeam.pos === 1
         ? `Prediction: ${primaryTeam.name} starts 2027 as the target — rivals must close the gap by mid-season.`
         : primaryTeam
@@ -363,7 +363,7 @@ export function buildEditorialArticle(item: VerifiedNewsItem, allItems: Verified
 
   return {
     slug: item.slug,
-    kicker: `SPEEDRISE Journal · ${item.desk}`,
+    kicker: `SPEEDRISER Journal · ${item.desk}`,
     byline: voice.byline,
     voiceLabel: voice.label,
     headline: item.displayTitle ?? item.title,

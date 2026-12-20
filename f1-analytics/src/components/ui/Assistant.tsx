@@ -19,7 +19,7 @@ const TONE_HEX: Record<Tone, string> = {
 };
 
 const GREETINGS: Record<string, { text: string; tone: Tone }> = {
-  "/": { text: "Welcome to SPEEDRISE HQ! I'm Mr. Prix, your paddock companion. Scroll the championship dashboard, catch the newsroom, or tap any driver card to meet the stars. Ask me anything — I live for this!", tone: "teal" },
+  "/": { text: "Welcome to SPEEDRISER HQ! I'm Mr. Prix, your paddock companion. Scroll the championship dashboard, catch the newsroom, or tap any driver card to meet the stars. Ask me anything — I live for this!", tone: "teal" },
   "/race-center": { text: "Race Center — my favourite room! Start with Tyre Decoder: pick a round, choose up to 3 drivers, and watch 6 steps of strategy decode. Pro tip: the undercut window chart is where races are secretly won.", tone: "teal" },
   "/paddock-corner": { text: "Paddock Corner, team HQ territory! Try Team Form Cycle on Mercedes — watch the 736-point championship breathing. The Development War Room is the paddock's juiciest gossip machine.", tone: "gold" },
   "/drivers-lounge": { text: "Driver's Lounge! Print some DNA — Antonelli vs Verstappen is a generational matchup. And the Team-mate Duel settles garage debates with receipts. Ready when you are!", tone: "green" },
@@ -76,8 +76,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={{ say }}>
       {children}
 
-      {/* floating companion */}
-      <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3">
+      {/* floating companion — elevated on mobile so it never collides with QuickDock */}
+      <div className="fixed bottom-20 right-4 z-[70] flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
         <AnimatePresence mode="wait">
           {msg && !minimized && peek && (
             <motion.div

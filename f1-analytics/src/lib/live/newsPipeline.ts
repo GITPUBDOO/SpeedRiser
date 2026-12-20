@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — Live News Normalization & Verification Pipeline
+// SPEEDRISER — Live News Normalization & Verification Pipeline
 // Transplanted from SpeedersLane's 7-stage RSS pipeline.
 // Labels classify feed origin & headline overlap honestly.
 // ============================================================

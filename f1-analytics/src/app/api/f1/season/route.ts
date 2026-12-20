@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // Graceful fallback to SPEEDRISE's verified local datasets
+  // Graceful fallback to SPEEDRISER's verified local datasets
   return NextResponse.json({
     year: Number(year),
     source: year === "2027" ? "provisional-2027" : "verified-2026-baseline",

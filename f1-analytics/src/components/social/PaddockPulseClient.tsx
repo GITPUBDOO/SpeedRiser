@@ -48,7 +48,7 @@ export function PaddockPulseClient() {
           Paddock <span className="text-gradient-warm">Pulse</span>
         </h1>
         <p className="mt-3 text-[14px] leading-relaxed text-white/80">
-          Verified official F1, FIA, team, driver &amp; promoter social channels — indexed cleanly with original SPEEDRISE context and linked straight into live analytics.
+          Verified official F1, FIA, team, driver &amp; promoter social channels — indexed cleanly with original SPEEDRISER context and linked straight into live analytics.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2">

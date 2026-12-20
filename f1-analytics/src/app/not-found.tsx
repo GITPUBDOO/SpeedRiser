@@ -9,7 +9,7 @@ export default function NotFound() {
         Wrong turn — off the racing line.
       </h1>
       <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/80">
-        That page isn&apos;t on the SPEEDRISE grid. Jump back to Home, explore Riser&apos;s Analytics, or catch the latest Briefing in the Newsroom.
+        That page isn&apos;t on the SPEEDRISER grid. Jump back to Home, explore Riser&apos;s Analytics, or catch the latest Briefing in the Newsroom.
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <Link

@@ -1,4 +1,4 @@
-// SPEEDRISE — analytics computation utilities
+// SPEEDRISER — analytics computation utilities
 
 export const seedOf = (s: string) => {
   let h = 7;

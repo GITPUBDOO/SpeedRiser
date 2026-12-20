@@ -336,7 +336,7 @@ export default function ChartsCatalogueClient() {
       <div className="print:hidden">
         <SplitHero
           imageSrc={IMG.hubs["data-lab"]}
-          imageAlt="SPEEDRISE Pro Charts Catalogue"
+          imageAlt="SPEEDRISER Pro Charts Catalogue"
           accent="#3B82F6"
           imageBadge="$4 & $18/mo · EXACT PDF PRINT"
           imageBadgeColor="#FACC15"
@@ -349,7 +349,7 @@ export default function ChartsCatalogueClient() {
             <span className="text-[#22C55E]">Catalogue.</span>
           </h1>
           <p className="mt-3 text-[13.5px] leading-relaxed text-white/80">
-            Browse every signature SPEEDRISE graphic — concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, thick pill bars, radial tick dials, and rotating donuts. Unlocked for <strong className="text-white">$4 single-product</strong> and <strong className="text-white">$18/month Pro</strong> members (locked for free users) to print &amp; save in this exact PDF layout.
+            Browse every signature SPEEDRISER graphic — concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, thick pill bars, radial tick dials, and rotating donuts. Unlocked for <strong className="text-white">$4 single-product</strong> and <strong className="text-white">$18/month Pro</strong> members (locked for free users) to print &amp; save in this exact PDF layout.
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {canUsePdf ? (
@@ -419,7 +419,7 @@ export default function ChartsCatalogueClient() {
 
       {/* Print-Only Brand Header */}
       <div className="hidden print:mb-6 print:block print:border-b print:border-white/20 print:pb-3">
-        <p className="font-display text-2xl font-bold text-white">SPEEDRISE — Pro Charts Catalogue</p>
+        <p className="font-display text-2xl font-bold text-white">SPEEDRISER — Pro Charts Catalogue</p>
         <p className="font-mono text-xs text-white/75">
           2026 Official Formula 1 Dataset · Exact Visual Format Export
         </p>

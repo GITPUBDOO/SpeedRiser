@@ -355,22 +355,20 @@ export default function Footer() {
           <div className="flex flex-col justify-between gap-4 p-6 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E10600] to-[#FF4D42] shadow-[0_0_20px_rgba(225,6,0,0.4)]">
-                    <Flag className="h-4.5 w-4.5 text-white" strokeWidth={2.6} />
+                <div className="flex flex-col items-start gap-1.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/speedriser-logo.png"
+                    alt="SpeedRiser"
+                    className="h-10 w-auto object-contain mix-blend-screen brightness-110"
+                  />
+                  <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22C55E]">
+                    Precision Journalism · Living Telemetry · Pure F1
                   </span>
-                  <div>
-                    <span className="block font-display text-[17px] font-black leading-none tracking-[0.12em] text-white">
-                      SPEED<span className="text-gradient">RISE</span>
-                    </span>
-                    <span className="mt-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#27F4D2]">
-                      Precision Journalism · Living Telemetry · Pure F1
-                    </span>
-                  </div>
                 </div>
 
                 {/* Meaningful Hub Color Key (not decorative — clickable shortcuts!) */}
-                <div className="flex flex-wrap items-center gap-1.5" aria-label="SPEEDRISE hub color legend">
+                <div className="flex flex-wrap items-center gap-1.5" aria-label="SPEEDRISER hub color legend">
                   {[
                     { label: "Race", color: "#E10600", href: "/race-center" },
                     { label: "Paddock", color: "#FFD23F", href: "/paddock-corner" },
@@ -400,7 +398,7 @@ export default function Footer() {
                 <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD23F] transition group-hover:text-[#27F4D2]" />
                 <p className="text-[12.5px] leading-relaxed text-white/90 transition group-hover:text-white">
                   <span className="font-bold text-[#FFD23F] transition group-hover:text-[#27F4D2]">Disclaimer &amp; Respectful Use:</span>{" "}
-                  SPEEDRISE is an independent Formula 1 analytics and journalism platform and is not affiliated with, endorsed by, or connected to Formula 1, the FIA, Formula One Group, or any team. All original articles, Pitstop Shots, visualisations, images, tools, and design are the creative work of SPEEDRISE. We kindly request that you do not copy, scrape, republish, or redistribute our content or imagery without prior written permission — please share links freely and enjoy the racing! Headline statistics reference official publicly reported 2026 figures; modelled curves and editorial scores are labeled for illustration.
+                  SPEEDRISER is an independent Formula 1 analytics and journalism platform and is not affiliated with, endorsed by, or connected to Formula 1, the FIA, Formula One Group, or any team. All original articles, Pitstop Shots, visualisations, images, tools, and design are the creative work of SPEEDRISER. We kindly request that you do not copy, scrape, republish, or redistribute our content or imagery without prior written permission — please share links freely and enjoy the racing! Headline statistics reference official publicly reported 2026 figures; modelled curves and editorial scores are labeled for illustration.
                 </p>
               </div>
             </div>
@@ -436,7 +434,7 @@ export default function Footer() {
 
             <div className="space-y-1 border-t border-white/12 pt-3.5 text-[12px] leading-relaxed text-white/95">
               <p className="font-semibold text-white">
-                © 2026 SPEEDRISE Analytics. All rights reserved.
+                © 2026 SPEEDRISER Analytics. All rights reserved.
               </p>
               <p className="flex flex-wrap items-center justify-between gap-2 text-white/85">
                 <span>Built with <Heart className="inline h-3.5 w-3.5 text-[#FF7AC8]" /> for the racing community.</span>

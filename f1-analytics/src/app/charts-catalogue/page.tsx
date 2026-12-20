@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import ChartsCatalogueClient from "@/components/charts/ChartsCatalogueClient";
 
 export const metadata: Metadata = {
-  title: "Pro Charts Catalogue — Exact-Format PDF Export | SPEEDRISE",
+  title: "Pro Charts Catalogue — Exact-Format PDF Export | SPEEDRISER",
   description:
-    "Explore SPEEDRISE's luxury F1 chart catalogue: concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, pill bars, and radial tick dials with $18/month Pro PDF printing.",
+    "Explore SPEEDRISER's luxury F1 chart catalogue: concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, pill bars, and radial tick dials with $18/month Pro PDF printing.",
 };
 
 export default function ChartsCataloguePage() {

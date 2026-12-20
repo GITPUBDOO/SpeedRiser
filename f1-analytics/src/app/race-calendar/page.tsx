@@ -18,7 +18,7 @@ const CALENDAR_FACTS = [
   [
     "The official schedule includes two Spanish rounds: Barcelona-Catalunya and Madrid.",
     "The 2026 schedule and race winners link directly to Formula 1’s results archive.",
-    "Season curves elsewhere in SPEEDRISE are illustrative models based on final totals.",
+    "Season curves elsewhere in SPEEDRISER are illustrative models based on final totals.",
   ],
 ];
 

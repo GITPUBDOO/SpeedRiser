@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — types
+// SPEEDRISER DATA ENGINE — types
 // Pipeline: RAW FEED -> CLEANSE -> INTEGRATE -> REASONING
 //          -> PRODUCT BRIDGES (steps, charts, verdict)
 // ============================================================

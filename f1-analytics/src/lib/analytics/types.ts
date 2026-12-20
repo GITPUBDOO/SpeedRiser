@@ -1,4 +1,4 @@
-// SPEEDRISE — analytics engine types
+// SPEEDRISER — analytics engine types
 
 export type ChooserKind = "race" | "drivers" | "teams" | "cars" | "compound" | "condition";
 

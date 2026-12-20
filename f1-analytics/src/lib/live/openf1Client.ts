@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — OpenF1 Lightweight Client
+// SPEEDRISER — OpenF1 Lightweight Client
 // Pulls real lap, stint & session-pace data from api.openf1.org
 // when available (zero API key required for public archive).
 // ============================================================

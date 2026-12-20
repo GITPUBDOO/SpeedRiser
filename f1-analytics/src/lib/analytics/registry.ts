@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE — Product Registry
+// SPEEDRISER — Product Registry
 // Every analytics product is a purchasable item ($4 unlock, or
 // included in $18/month Premium). Hubs are storefronts; each
 // product runs on its own detail page at /analytics/[slug].

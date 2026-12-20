@@ -1,4 +1,4 @@
-// SPEEDRISE — high-res local F1 image registry (zero external CDN risk)
+// SPEEDRISER — high-res local F1 image registry (zero external CDN risk)
 export const IMG = {
   heroTall: "/images/hero-f1-car.jpg",
   heroWide: "/images/race-center-start.jpg",

@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — ORCHESTRATION
+// SPEEDRISER DATA ENGINE — ORCHESTRATION
 // Raw feed → cleanse → integrate → reason → dispatch.
 // One call, every stage logged for the console UI.
 // ============================================================

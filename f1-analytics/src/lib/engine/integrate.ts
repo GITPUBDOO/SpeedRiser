@@ -1,5 +1,5 @@
 // ============================================================
-// SPEEDRISE DATA ENGINE — STAGE 3: INTEGRATE
+// SPEEDRISER DATA ENGINE — STAGE 3: INTEGRATE
 // Turns the cleansed per-driver rows into a coherent field:
 // stints, position curves, pace statistics, leader history,
 // safety-car detection and race-level context. Everything the
