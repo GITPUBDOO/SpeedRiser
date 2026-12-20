@@ -5,4 +5,7 @@ node_modules/
 .env.*
 !.env.local.example
 razorpay*.txt
+razorpay*.env
+rzp*.csv
+*razorpay*.csv
 *.log

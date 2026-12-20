@@ -6,7 +6,7 @@ import {
   ChevronDown, Download, Sparkles, Trophy, Check, ChevronRight, Flag, Lock, Crosshair,
 } from "lucide-react";
 import { DRIVERS, ROUNDS, TEAMS, COMPOUND_COLORS, getDriver, getTeam } from "@/lib/f1data";
-import { BADGE_COLORS, type AnalyticsConfig, type Selection, type VerdictDef } from "@/lib/analytics/types";
+import { BADGE_COLORS, DATA_STATUS_META, type AnalyticsConfig, type DataStatus, type Selection, type VerdictDef } from "@/lib/analytics/types";
 import { ChartRender } from "./Charts";
 import {
   StepCatalogueRail,
@@ -368,8 +368,32 @@ export function AnalyticsRunner({ config, hideHeader = false }: { config: Analyt
     return vals.map(x => ch.kind === "race" ? (ROUNDS.find(r => r.id === x)?.name ?? x) : selText(x));
   }).join("  ·  ");
 
+  const status: DataStatus = config.id === "title-race-tracker" || config.id === "points-pyramid" ? "mixed" : "modeled";
+  const statusMeta = DATA_STATUS_META[status];
+
   return (
     <div className="space-y-8">
+      {/* Explicit Provenance & Status Strip (Audit Priority 1 & 2) */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+        style={{
+          borderColor: `${statusMeta.color}55`,
+          background: `${statusMeta.color}10`,
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#070C18]"
+            style={{ background: statusMeta.color }}
+          >
+            {statusMeta.label}
+          </span>
+          <p className="text-[13.5px] font-medium text-white/90">{statusMeta.summary}</p>
+        </div>
+        <span className="font-mono text-[11px] uppercase tracking-wider text-white/70">
+          Finding · Interpretation · Limit
+        </span>
+      </div>
       {!hideHeader && (
         <>
           {/* tool header */}

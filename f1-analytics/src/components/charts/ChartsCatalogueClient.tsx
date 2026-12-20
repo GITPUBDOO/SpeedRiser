@@ -338,18 +338,18 @@ export default function ChartsCatalogueClient() {
           imageSrc={IMG.hubs["data-lab"]}
           imageAlt="SPEEDRISER Pro Charts Catalogue"
           accent="#3B82F6"
-          imageBadge="$4 & $18/mo · EXACT PDF PRINT"
+          imageBadge="$4 & $18 Pick 6 · EXACT PDF PRINT"
           imageBadgeColor="#FACC15"
         >
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#FACC15]/50 bg-[#FACC15]/12 px-3 py-1 font-head text-[12px] font-black uppercase tracking-[0.2em] text-[#FACC15]">
-            <Crown className="h-3.5 w-3.5" /> $4 Plan &amp; $18 / Month Pro
+            <Crown className="h-3.5 w-3.5" /> $4 Plan &amp; $18 Pick 6 Pro
           </span>
           <h1 className="mt-4 font-display text-[30px] font-bold leading-[1.08] tracking-tight text-white sm:text-[40px]">
             The Charts<br />
             <span className="text-[#22C55E]">Catalogue.</span>
           </h1>
           <p className="mt-3 text-[13.5px] leading-relaxed text-white/80">
-            Browse every signature SPEEDRISER graphic — concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, thick pill bars, radial tick dials, and rotating donuts. Unlocked for <strong className="text-white">$4 single-product</strong> and <strong className="text-white">$18/month Pro</strong> members (locked for free users) to print &amp; save in this exact PDF layout.
+            Browse every signature SPEEDRISER graphic — concentric rings, polar rose fans, glowing capsules, LED telemetry blocks, thick pill bars, radial tick dials, and rotating donuts. Unlocked for <strong className="text-white">$4 single-product</strong> and <strong className="text-white">$18 Pick 6 Pro</strong> members (locked for free users) to print &amp; save in this exact PDF layout.
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {canUsePdf ? (
@@ -364,7 +364,7 @@ export default function ChartsCatalogueClient() {
                 href="/premium"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#FACC15] px-5 py-2.5 font-head text-[12.5px] font-black uppercase tracking-wider text-[#070C18] transition hover:brightness-110"
               >
-                <Crown className="h-4 w-4" /> Unlock ($4 or $18/mo)
+                <Crown className="h-4 w-4" /> Unlock ($4 or $18 Pick 6)
               </Link>
             )}
             <Link
@@ -413,7 +413,7 @@ export default function ChartsCatalogueClient() {
           }`}
         >
           {canUsePdf ? <Printer className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-          {canUsePdf ? `Print Selected as PDF (${selectedIds.length})` : "PDF Print · $4 & $18/mo Only"}
+          {canUsePdf ? `Print Selected as PDF (${selectedIds.length})` : "PDF Print · $4 & $18 Pick 6 Only"}
         </button>
       </section>
 
@@ -468,7 +468,7 @@ export default function ChartsCatalogueClient() {
             Unlock All 8 Chart Styles + Exact PDF Printing
           </h2>
           <p className="mt-1 text-[13px] text-white/75">
-            Available on both the <strong className="text-white">$4 single-product plan</strong> and the <strong className="text-white">$18/month Pro plan</strong> — locked for free users.
+            Available on both the <strong className="text-white">$4 single-product plan</strong> and the <strong className="text-white">$18 Pick 6 Pro plan</strong> — locked for free users.
           </p>
         </div>
         <Link

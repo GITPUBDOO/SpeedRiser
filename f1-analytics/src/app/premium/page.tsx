@@ -59,18 +59,17 @@ const PLANS = [
     ],
   },
   {
-    name: "Monthly Premium", price: "$18", per: "per month · everything", accent: "#FFD23F", popular: true,
-    tag: "The whole grid, unlimited",
+    name: "Pick Any 6 Bundle", price: "$18", per: "one-time · $24 value (25% off)", accent: "#FFD23F", popular: true,
+    tag: "Save $6 · keep forever",
     features: [
       { t: "Home dashboard & newsroom", ok: true },
       { t: "2026 race calendar (all 23 races)", ok: true },
       { t: "First 2 steps of every product", ok: true },
-      { t: "ALL 6 steps across Riser's Analytics", ok: true },
-      { t: "Every verdict card", ok: true },
+      { t: "ALL 6 steps across ANY 6 products", ok: true },
+      { t: "Every verdict card for your 6 picks", ok: true },
+      { t: "12-chart customizer + 70% expand view", ok: true },
       { t: "Charts Catalogue + exact PDF print", ok: true },
-      { t: "Unlimited premium PDF exports", ok: true },
       { t: "Mr. Prix paddock pro-tips", ok: true },
-      { t: "2027 calendar data as it drops", ok: true },
     ],
   },
 ];
@@ -78,7 +77,7 @@ const PLANS = [
 const CHART_BARS = [
   { label: "Free", value: 20, color: "#4D9FFF", sub: "2 of 6 steps · no PDF" },
   { label: "$4 product", value: 62, color: "#FF8A3B", sub: "1 product · full + PDF" },
-  { label: "$18 premium", value: 100, color: "#FFD23F", sub: "Riser's Analytics · unlimited PDFs" },
+  { label: "$18 Pick 6", value: 100, color: "#FACC15", sub: "Any 6 products · $24 value · 25% off" },
 ];
 
 export default function PremiumPage() {

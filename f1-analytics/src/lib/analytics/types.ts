@@ -65,3 +65,37 @@ export interface AnalyticsConfig {
 export const BADGE_COLORS: Record<VerdictDef["verdictBadge"], string> = {
   ELITE: "#27F4D2", STRONG: "#8BFF6B", BALANCED: "#FFD23F", COSTLY: "#FF8A3B", SEVERE: "#FF3B3F",
 };
+
+// Explicit provenance status so UI never presents modeled outputs as measured race facts
+export type DataStatus = "measured" | "modeled" | "mixed" | "user-supplied" | "unavailable";
+
+export const DATA_STATUS_META: Record<
+  DataStatus,
+  { label: string; color: string; summary: string }
+> = {
+  measured: {
+    label: "MEASURED DATA",
+    color: "#22C55E",
+    summary: "Derived directly from verified session or official classification records.",
+  },
+  mixed: {
+    label: "OFFICIAL TOTALS + MODEL",
+    color: "#FACC15",
+    summary: "Headline totals link to official Formula 1 standings; round-by-round curves are illustrative models.",
+  },
+  modeled: {
+    label: "MODELED EXPLORER",
+    color: "#F97316",
+    summary: "Illustrative scenario model derived from season totals — not official lap timing or live telemetry.",
+  },
+  "user-supplied": {
+    label: "USER-SUPPLIED FEED",
+    color: "#3B82F6",
+    summary: "Computed from the JSON feed you uploaded. Not independently verified by SpeedRiser.",
+  },
+  unavailable: {
+    label: "DATA UNAVAILABLE",
+    color: "#FF3B30",
+    summary: "Required session-level input is not available for this selection yet.",
+  },
+};
