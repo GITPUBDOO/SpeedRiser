@@ -8,16 +8,22 @@ import {
 import { DRIVERS, ROUNDS, TEAMS, COMPOUND_COLORS, getDriver, getTeam } from "@/lib/f1data";
 import { BADGE_COLORS, type AnalyticsConfig, type Selection, type VerdictDef } from "@/lib/analytics/types";
 import { ChartRender } from "./Charts";
+import {
+  StepCatalogueRail,
+  CustomChart12Renderer,
+  extractChartData,
+  type Chart12Id,
+} from "@/components/charts/ChartPicker12";
 import { PremiumGate, usePremium } from "@/components/ui/Premium";
 import { useAssistant } from "@/components/ui/Assistant";
+import { DataTrust } from "@/components/ui/DataTrust";
 
 // ---------------- Chooser ----------------
 function Pill({ active, color, onClick, children }: { active: boolean; color?: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all duration-200 ${
-        active ? "text-[#0A0D12] border-transparent" : "border-white/12 text-white/65 hover:border-white/30 hover:text-white"
-      }`}
+      className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all duration-200 ${active ? "text-[#0A0D12] border-transparent" : "border-white/12 text-white/65 hover:border-white/30 hover:text-white"
+        }`}
       style={active ? { background: color || "#E10600", boxShadow: `0 0 16px ${color || "#E10600"}66` } : undefined}>
       {children}
     </button>
@@ -28,9 +34,9 @@ function Chooser({ config, sel, setSel }: { config: AnalyticsConfig; sel: Select
   return (
     <div className="rounded-2xl border border-white/10 bg-[#0E131B]/85 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur">
       <div className="mb-4 flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#E10600] text-[11px] font-bold text-white">1</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#E10600] text-[12px] font-bold text-white">1</span>
         <p className="font-display text-[12px] font-semibold uppercase tracking-[0.22em] text-white/80">Customize your analysis</p>
-        <span className="ml-auto hidden text-[10.5px] text-white/35 sm:block">outcomes recalculate live</span>
+        <span className="ml-auto hidden text-[12px] text-white/75 sm:block">outcomes recalculate live</span>
       </div>
       <div className="space-y-4">
         {config.choosers.map(ch => {
@@ -45,8 +51,8 @@ function Chooser({ config, sel, setSel }: { config: AnalyticsConfig; sel: Select
           };
           return (
             <div key={ch.key}>
-              <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-white/40">
-                {ch.label} {ch.multiple && <span className="text-white/25">· pick up to {ch.max}</span>}
+              <p className="mb-2 text-[12px] font-medium uppercase tracking-[0.18em] text-white/80">
+                {ch.label} {ch.multiple && <span className="text-white/75">· pick up to {ch.max}</span>}
               </p>
               {ch.kind === "race" ? (
                 <div className="relative inline-block">
@@ -54,7 +60,7 @@ function Chooser({ config, sel, setSel }: { config: AnalyticsConfig; sel: Select
                     className="appearance-none rounded-xl border border-white/12 bg-[#151C27] py-2 pl-3 pr-9 text-[13px] text-white/90 outline-none transition hover:border-white/25 focus:border-[#E10600]">
                     {ROUNDS.map(r => <option key={r.id} value={r.id} className="bg-[#151C27]">{r.flag} {r.name} — {r.venue}</option>)}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/80" />
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
@@ -72,7 +78,7 @@ function Chooser({ config, sel, setSel }: { config: AnalyticsConfig; sel: Select
                   ))}
                 </div>
               )}
-              {ch.hint && <p className="mt-1.5 text-[10.5px] text-white/30">{ch.hint}</p>}
+              {ch.hint && <p className="mt-1.5 text-[12px] text-white/75">{ch.hint}</p>}
             </div>
           );
         })}
@@ -83,6 +89,14 @@ function Chooser({ config, sel, setSel }: { config: AnalyticsConfig; sel: Select
 
 // ---------------- Step ----------------
 function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<AnalyticsConfig["compute"]>>["steps"][number] }) {
+  const stepAccent = ["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6];
+  const [selectedChart, setSelectedChart] = useState<Chart12Id>("auto");
+  const [selectedColor, setSelectedColor] = useState<string>(stepAccent);
+  const normalizedData = useMemo(
+    () => extractChartData(step.chart, selectedColor),
+    [step.chart, selectedColor],
+  );
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
@@ -90,32 +104,106 @@ function StepSection({ i, step }: { i: number; step: NonNullable<ReturnType<Anal
       id={`step-${i}`} className="scroll-mt-24">
       {/* step header */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E10600] font-mono text-[13px] font-bold text-white shadow-[0_0_18px_rgba(225,6,0,0.45)]">{i}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg font-mono text-[13px] font-bold text-[#070C18]" style={{ background: stepAccent }}>{i}</span>
         <div>
-          {step.eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#FF5A4D]">{step.eyebrow}</p>}
+          {step.eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.24em]" style={{ color: stepAccent }}>{step.eyebrow}</p>}
           <h3 className="font-display text-lg font-bold text-white sm:text-xl">{step.title}</h3>
         </div>
         {step.readout && (
-          <span className="ml-auto rounded-full border border-[#27F4D2]/30 bg-[#27F4D2]/10 px-3.5 py-1 font-mono text-[12px] font-semibold text-[#27F4D2]">
+          <span className="ml-auto rounded-full border border-[#22C55E]/40 bg-[#22C55E]/10 px-3.5 py-1 font-mono text-[12px] font-semibold text-[#22C55E]">
             {step.readout}
           </span>
         )}
       </div>
 
-      {/* 60/40 container */}
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="min-h-[330px] rounded-2xl border border-white/10 bg-gradient-to-b from-[#131A26] to-[#0D1219] p-4 sm:p-5 lg:col-span-3">
-          <ChartRender spec={step.chart} />
-        </div>
-        <div className="lg:col-span-2">
-          <div className="nice-scroll flex max-h-[420px] flex-col gap-3 overflow-y-auto rounded-2xl border border-white/10 bg-[#0E131B]/70 p-5">
-            <p className="font-display text-[15px] font-semibold leading-snug text-white">{step.headline}</p>
-            {step.body.map((p, j) => (
-              <p key={j} className="text-[12.5px] leading-relaxed text-white/60">{p}</p>
-            ))}
-            <p className="mt-auto flex items-center gap-1.5 pt-2 text-[10px] uppercase tracking-[0.2em] text-white/25">
-              <ChevronRight className="h-3 w-3" /> scroll for more
-            </p>
+      {/* Rulebook #3: ONE unified .sr-frame container · Chart (3:2) | 12-Chart Rail | Text Pane */}
+      <div className="sr-frame rounded-3xl bg-[#0B1220]/95">
+        <div className="grid items-stretch gap-0 lg:grid-cols-[minmax(0,3fr)_56px_minmax(0,2fr)]">
+          {/* LEFT 60%: standard 3:2 live chart pane (default OR any of 12 custom charts!) */}
+          <div className="flex flex-col justify-center bg-[#0A101B] p-4 sm:p-5 lg:rounded-l-3xl">
+            <div className="aspect-[3/2] w-full">
+              {selectedChart === "auto" ? (
+                <ChartRender spec={step.chart} />
+              ) : (
+                <CustomChart12Renderer
+                  chartId={selectedChart}
+                  data={normalizedData}
+                  title={step.title}
+                  primaryColor={selectedColor}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* MIDDLE: 12-Chart Categorized Rail + 6 Colors + Print PDF + Share */}
+          <StepCatalogueRail
+            activeChart={selectedChart}
+            activeColor={selectedColor}
+            onSelectChart={setSelectedChart}
+            onSelectColor={setSelectedColor}
+            stepTitle={step.title}
+          />
+
+          {/* RIGHT 40%: scrollable text pane with proper colored heading + vivid filler boxes */}
+          <div className="nice-scroll flex h-full max-h-[520px] flex-col justify-between gap-4 overflow-y-auto bg-[#070C18]/85 p-5 sm:p-6 lg:rounded-r-3xl">
+            <div className="space-y-3">
+              <div className="border-b border-white/10 pb-2.5">
+                <span
+                  className="inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 font-mono text-[12px] font-bold uppercase tracking-[0.18em]"
+                  style={{
+                    borderColor: `${["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6]}66`,
+                    color: ["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6],
+                    background: `${["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6]}14`,
+                  }}
+                >
+                  Step {String(i).padStart(2, "0")} · {step.title}
+                </span>
+                <h4
+                  className="mt-2 font-display text-[19px] font-bold leading-tight"
+                  style={{
+                    color: ["#FF3B30", "#22C55E", "#FACC15", "#F97316", "#3B82F6", "#FFFFFF"][(i - 1) % 6],
+                  }}
+                >
+                  What This Graph Tells Us
+                </h4>
+              </div>
+              <p className="font-display text-[18px] font-bold leading-snug text-white">{step.headline}</p>
+              {step.body.map((p, j) => (
+                <p key={j} className="text-[15.5px] leading-relaxed text-white/90">{p}</p>
+              ))}
+            </div>
+
+            {/* Colored filler blocks so the text pane is ALWAYS rich, balanced, and purposeful */}
+            <div className="mt-auto space-y-2.5 pt-2">
+              {step.readout && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#22C55E]/45 bg-[#22C55E]/10 px-4 py-2.5">
+                  <span className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-[#22C55E]">
+                    Key Readout
+                  </span>
+                  <span className="font-num text-[16px] font-bold text-[#22C55E]">{step.readout}</span>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-[#3B82F6]/40 bg-[#3B82F6]/[0.08] px-4 py-2.5">
+                <p className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-[#3B82F6]">
+                  How To Read This View
+                </p>
+                <p className="mt-1 text-[13.5px] leading-snug text-white/90">
+                  Hover any bar, line, or slice on the left to inspect exact figures — values recalculate live when you change your selection above.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/[0.08] px-3 py-2">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#FACC15]">Chart Mode</p>
+                  <p className="mt-0.5 font-head text-[13px] font-bold uppercase text-white">{step.chart.kind}</p>
+                </div>
+                <div className="rounded-xl border border-[#F97316]/40 bg-[#F97316]/[0.08] px-3 py-2">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#F97316]">Run Stage</p>
+                  <p className="mt-0.5 font-head text-[13px] font-bold text-white">Stage {i} of 6</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -177,11 +265,11 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
     doc.setFillColor(13, 18, 27); doc.roundedRect(40, y, W - 80, 150, 10, 10, "F");
     doc.setTextColor(225, 6, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(9);
     doc.text("F I N A L   V E R D I C T", 60, y + 26);
-    doc.setTextColor(20); doc.setFontSize(15);
+    doc.setTextColor(255); doc.setFontSize(15);
     doc.text(verdict.headline, 60, y + 50, { maxWidth: W - 120 });
-    doc.setFontSize(11); doc.setTextColor(badge === "#27F4D2" ? 30 : 60);
+    doc.setFontSize(11); doc.setTextColor(39, 244, 210);
     doc.text(`Rating: ${verdict.rating}/100 — ${verdict.ratingLabel} (${verdict.verdictBadge})`, 60, y + 84);
-    doc.setTextColor(90); doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+    doc.setTextColor(195); doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
     doc.text(verdict.stats.map(s => `${s.label}: ${s.value}`).join("   ·   "), 60, y + 104, { maxWidth: W - 120 });
     y += 170;
     doc.setTextColor(130); doc.setFontSize(8);
@@ -197,7 +285,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
         <div className="flex items-center gap-2 border-b border-white/8 px-6 py-4">
           <Trophy className="h-4 w-4 text-[#FFD23F]" />
           <p className="font-display text-[12px] font-semibold uppercase tracking-[0.24em] text-white/80">Final verdict</p>
-          <span className="ml-auto rounded-full px-3 py-1 font-display text-[11px] font-bold tracking-widest text-black"
+          <span className="ml-auto rounded-full px-3 py-1 font-display text-[12px] font-bold tracking-widest text-black"
             style={{ background: badge, boxShadow: `0 0 22px ${badge}66` }}>{verdict.verdictBadge}</span>
         </div>
         <div className="grid gap-6 p-6 lg:grid-cols-5">
@@ -207,7 +295,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
               <motion.span initial={{ opacity: 0, scale: 0.7 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
                 transition={{ type: "spring", stiffness: 120, delay: 0.15 }}
                 className="font-mono text-7xl font-bold leading-none" style={{ color: badge }}>{verdict.rating}</motion.span>
-              <span className="pb-1 font-mono text-xl text-white/30">/100</span>
+              <span className="pb-1 font-mono text-xl text-white/75">/100</span>
             </div>
             <p className="mt-2 font-display text-sm font-semibold uppercase tracking-[0.2em]" style={{ color: badge }}>{verdict.ratingLabel}</p>
             {/* rating bar */}
@@ -220,7 +308,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
               {verdict.stats.map((s, i) => (
                 <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                   transition={{ delay: 0.2 + i * 0.08 }} className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-3">
-                  <p className="text-[9.5px] uppercase tracking-[0.16em] text-white/40">{s.label}</p>
+                  <p className="text-[12px] uppercase tracking-[0.16em] text-white/80">{s.label}</p>
                   <p className="mt-1 font-mono text-[15px] font-bold text-white">{s.value}</p>
                 </motion.div>
               ))}
@@ -235,7 +323,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
               className="group mt-5 inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#E10600] to-[#FF4D42] px-5 py-3 font-display text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_28px_rgba(225,6,0,0.4)] transition hover:shadow-[0_8px_36px_rgba(225,6,0,0.6)] active:scale-[0.98]">
               {done ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4 transition group-hover:-translate-y-0.5" />}
               {done ? "Saved to your machine" : "Download PDF report"}
-              <span className="rounded-md bg-black/25 px-1.5 py-0.5 text-[9px] font-bold tracking-widest">PREMIUM</span>
+              <span className="rounded-md bg-black/25 px-1.5 py-0.5 text-[12px] font-bold tracking-widest">PREMIUM</span>
             </button>
           </div>
         </div>
@@ -245,7 +333,7 @@ function VerdictPanel({ config, sel, verdict, summary, unlocked }: {
 }
 
 // ---------------- Runner ----------------
-export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
+export function AnalyticsRunner({ config, hideHeader = false }: { config: AnalyticsConfig; hideHeader?: boolean }) {
   const { has } = usePremium();
   const unlocked = has(config.name);
   const [sel, setSel] = useState<Selection>(() => {
@@ -273,34 +361,51 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
 
   return (
     <div className="space-y-8">
-      {/* tool header */}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/40">
-        <Flag className="h-3.5 w-3.5 text-[#E10600]" /> Analytics module
-        <ChevronRight className="h-3 w-3" />
-        <span className="text-white/75">{config.name}</span>
-      </div>
-      <div>
-        <h2 className="font-display text-2xl font-black tracking-tight text-white sm:text-[32px]">{config.name}</h2>
-        <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-white/55">{config.tagline}</p>
-      </div>
+      {!hideHeader && (
+        <>
+          {/* tool header */}
+          <div className="flex flex-wrap items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-white/80">
+            <Flag className="h-3.5 w-3.5 text-[#E10600]" /> Analytics module
+            <ChevronRight className="h-3 w-3" />
+            <span className="text-white/75">{config.name}</span>
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-black tracking-tight text-white sm:text-[32px]">{config.name}</h2>
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-white/85">{config.tagline}</p>
+          </div>
+        </>
+      )}
 
       {/* what & how */}
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:col-span-1">
-          <p className="mb-2 flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#27F4D2]"><Sparkles className="h-3.5 w-3.5" /> What is it</p>
+          <p className="mb-2 flex items-center gap-2 font-display text-[12px] font-semibold uppercase tracking-[0.2em] text-[#27F4D2]"><Sparkles className="h-3.5 w-3.5" /> What is it</p>
           <p className="text-[12.5px] leading-relaxed text-white/60">{config.what}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:col-span-2">
-          <p className="mb-3 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFD23F]">How to use it</p>
+          <p className="mb-3 font-display text-[12px] font-semibold uppercase tracking-[0.2em] text-[#FFD23F]">How to use it</p>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {config.howTo.map((h, i) => (
               <div key={i} className="flex gap-2">
-                <span className="font-mono text-[11px] font-bold text-white/30">{String(i + 1).padStart(2, "0")}</span>
-                <p className="text-[12px] leading-snug text-white/55">{h}</p>
+                <span className="font-mono text-[12px] font-bold text-white/75">{String(i + 1).padStart(2, "0")}</span>
+                <p className="text-[12px] leading-snug text-white/85">{h}</p>
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[1.15fr_0.85fr]">
+        <DataTrust compact />
+        <motion.aside key={summary} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          className="glass-pink flex items-start gap-3 rounded-2xl p-4">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7AC8]" />
+          <div>
+            <p className="font-display text-[12px] font-bold uppercase tracking-[0.2em] text-[#FF7AC8]">Your analytical question</p>
+            <p className="mt-1 text-[12px] font-semibold text-white/85">{summary}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-white/80">Read the charts as a comparative model: look for gaps, turning points, and trade-offs. The score is a product rubric, not a probability or official F1 rating.</p>
+          </div>
+        </motion.aside>
       </div>
 
       <Chooser config={config} sel={sel} setSel={setSel} />
@@ -310,11 +415,11 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
         key={runSummary}
         initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
         className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0C1119]/80 px-4 py-2.5 backdrop-blur">
-        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#27F4D2]">
+        <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.2em] text-[#27F4D2]">
           <Crosshair className="h-3.5 w-3.5" /> scanning
         </span>
-        <span className="font-mono text-[11.5px] text-white/70">{runSummary}</span>
-        <span className="ml-auto flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-white/35">
+        <span className="font-mono text-[12px] text-white/70">{runSummary}</span>
+        <span className="ml-auto flex items-center gap-1.5 text-[12px] uppercase tracking-[0.18em] text-white/75">
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#27F4D2] opacity-70" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#27F4D2]" />
@@ -325,20 +430,19 @@ export function AnalyticsRunner({ config }: { config: AnalyticsConfig }) {
 
       {/* step jump chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] uppercase tracking-[0.22em] text-white/30">Run steps</span>
+        <span className="text-[12px] uppercase tracking-[0.22em] text-white/75">Run steps</span>
         {steps.map((_, i) => {
           const lockd = !unlocked && i >= 2;
           return (
             <a key={i} href={`#step-${i + 1}`} title={lockd ? "Premium step — preview only" : `Jump to step ${i + 1}`}
-              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
-                lockd ? "border-[#FFD23F]/30 bg-[#FFD23F]/8 text-[#FFD23F]/80 hover:bg-[#FFD23F]/16"
-                      : "border-white/10 bg-white/[0.03] text-white/55 hover:border-[#E10600]/60 hover:text-white"
-              }`}>
+              className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[12px] transition ${lockd ? "border-[#FFD23F]/30 bg-[#FFD23F]/8 text-[#FFD23F]/80 hover:bg-[#FFD23F]/16"
+                  : "border-white/10 bg-white/[0.03] text-white/85 hover:border-[#E10600]/60 hover:text-white"
+                }`}>
               {lockd ? <Lock className="h-3 w-3" /> : String(i + 1).padStart(2, "0")}
             </a>
           );
         })}
-        <a href="#verdict" className="flex items-center gap-1 rounded-lg border border-[#FFD23F]/30 bg-[#FFD23F]/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#FFD23F] transition hover:bg-[#FFD23F]/20">
+        <a href="#verdict" className="flex items-center gap-1 rounded-lg border border-[#FFD23F]/30 bg-[#FFD23F]/10 px-2.5 py-1 font-mono text-[12px] font-semibold text-[#FFD23F] transition hover:bg-[#FFD23F]/20">
           {unlocked ? <Trophy className="h-3 w-3" /> : <Lock className="h-3 w-3" />} Verdict
         </a>
       </div>

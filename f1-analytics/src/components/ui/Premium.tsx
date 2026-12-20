@@ -98,7 +98,7 @@ export function PremiumGate({
   const buyAll = () => {
     unlockAll();
     setBought("all");
-    say("Monthly Premium unlocked — all 15 products, every verdict, unlimited PDFs and 2027 data the moment it lands. Welcome to the fast lane!", "gold");
+    say("Monthly Premium unlocked — full Riser's Analytics access, every verdict, unlimited PDFs and 2027 data the moment it lands. Welcome to the fast lane!", "gold");
     setTimeout(() => setBought(null), 3200);
   };
 
@@ -106,7 +106,7 @@ export function PremiumGate({
     <div className="relative">
       {/* the fading content */}
       <div
-        aria-hidden={!locked}
+        aria-hidden={locked}
         className={`transition-all duration-700 ${
           locked
             ? `pointer-events-none select-none blur-[7px] saturate-[0.45] ${vh === "half" ? "max-h-[46vh] overflow-hidden" : ""}`
@@ -130,11 +130,11 @@ export function PremiumGate({
               transition={{ type: "spring", stiffness: 230, damping: 25 }}
               className="glass relative z-10 flex w-full max-w-2xl flex-wrap items-center justify-center gap-3 rounded-2xl px-5 py-4 text-center"
             >
-              <span className="flex items-center gap-2 font-display text-[11.5px] font-bold uppercase tracking-[0.2em] text-[#FFD23F]">
+              <span className="flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.2em] text-[#FFD23F]">
                 <Lock className="h-3.5 w-3.5" /> More premium laps below the fold
               </span>
-              <span className="text-[11.5px] text-white/50">Full step, verdict & PDF await in {productName}.</span>
-              <Link href="/premium" className="sweep rounded-full bg-gradient-to-r from-[#FFD23F] to-[#FF8A3B] px-4 py-1.5 font-head text-[11px] font-bold uppercase tracking-wider text-[#0A0D12] transition hover:brightness-110">
+              <span className="text-[12px] text-white/85">Full step, verdict & PDF await in {productName}.</span>
+              <Link href="/premium" className="sweep rounded-full bg-gradient-to-r from-[#FFD23F] to-[#FF8A3B] px-4 py-1.5 font-head text-[12px] font-bold uppercase tracking-wider text-[#0A0D12] transition hover:brightness-110">
                 Unlock — from $4
               </Link>
             </motion.div>
@@ -164,7 +164,7 @@ export function PremiumGate({
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD23F] to-[#FF8A3B] shadow-[0_0_34px_rgba(255,190,60,0.5)]">
                 <Crown className="h-6 w-6 text-[#0A0D12]" strokeWidth={2.4} />
               </span>
-              <p className="mt-4 font-display text-[10px] font-bold uppercase tracking-[0.3em] text-[#FFD23F]">
+              <p className="mt-4 font-display text-[12px] font-bold uppercase tracking-[0.3em] text-[#FFD23F]">
                 That&apos;s your free pit wall
               </p>
               <h3 className="mx-auto mt-2 max-w-md font-display text-[20px] font-bold leading-snug text-white sm:text-[22px]">
@@ -175,7 +175,7 @@ export function PremiumGate({
                 the decisive numbers, the final verdict and the downloadable PDF report.
                 Racing, but make it premium.
               </p>
-              <div className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-1.5 text-[10.5px] text-white/55">
+              <div className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-1.5 text-[12px] text-white/85">
                 {["Steps 3-6 unlocked", "Final verdict card", "Premium PDF export", "Unlimited re-runs"].map(f => (
                   <span key={f} className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
                     <Check className="h-3 w-3 text-[#27F4D2]" /> {f}
@@ -198,10 +198,10 @@ export function PremiumGate({
                   </span>
                 </button>
               </div>
-              <Link href="/premium" className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] text-white/45 transition hover:text-white/80">
+              <Link href="/premium" className="mt-4 inline-flex items-center gap-1.5 text-[12px] text-white/80 transition hover:text-white/80">
                 <Sparkles className="h-3 w-3" /> Compare all three plans first
               </Link>
-              <p className="mt-2 text-[10px] text-white/25">Demo checkout — unlocks instantly, no card needed.</p>
+              <p className="mt-2 text-[12px] text-white/75">Demo checkout — unlocks instantly, no card needed.</p>
             </motion.div>
           </motion.div>
         )}

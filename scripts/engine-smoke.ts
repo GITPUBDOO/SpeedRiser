@@ -1,6 +1,6 @@
 // headless smoke test for the SPEEDRISE data engine
-import { buildSampleFeed } from "/home/z/my-project/f1-analytics/src/lib/engine/sample";
-import { runPipeline } from "/home/z/my-project/f1-analytics/src/lib/engine/pipeline";
+import { buildSampleFeed } from "../f1-analytics/src/lib/engine/sample";
+import { runPipeline } from "../f1-analytics/src/lib/engine/pipeline";
 
 const raw = buildSampleFeed();
 console.log("sample feed:", {

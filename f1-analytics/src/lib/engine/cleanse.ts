@@ -19,6 +19,7 @@ export interface PreDriver {
 }
 export interface PreFeed {
   season: string; round: string; raceName: string; circuit: string; date: string;
+  source?: { label: string; url?: string };
   weather: string; airTemp: string; trackTemp: string; totalLaps: number;
   drivers: PreDriver[];
   sourceRows: { results: number; quali: number; pits: number; laps: number };
@@ -283,7 +284,7 @@ export function cleanse(raw: RawFeed): { pre: PreFeed; log: LogEntry[] } {
   const pre: PreFeed = {
     season: String(raw.season ?? "2026"), round: String(raw.round ?? "?"),
     raceName: String(raw.raceName ?? "Grand Prix"), circuit: String(raw.circuit ?? "—"),
-    date: String(raw.date ?? ""), weather: String(raw.weather ?? "Clear"),
+    date: String(raw.date ?? ""), source: raw.source, weather: String(raw.weather ?? "Clear"),
     airTemp: String(raw.airTemp ?? ""), trackTemp: String(raw.trackTemp ?? ""),
     totalLaps, drivers,
     sourceRows: { results: raw.results?.length ?? 0, quali: raw.quali?.length ?? 0, pits: raw.pitStops?.length ?? 0, laps: raw.laps?.length ?? 0 },

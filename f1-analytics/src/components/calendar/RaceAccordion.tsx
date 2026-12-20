@@ -1,18 +1,12 @@
 "use client";
 
-import { useState, type ElementType, type ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronDown, Flag, Disc3, Zap, ListOrdered, Trophy, Sparkles, CalendarClock, Radio, BadgeCheck,
-} from "lucide-react";
-import type { RaceEntry, ProvisionalSlot } from "@/lib/calendar";
-
-const ICONS: Record<string, ElementType> = {
-  flag: Flag, disc: Disc3, zap: Zap, list: ListOrdered, trophy: Trophy, sparkles: Sparkles,
-};
+import { motion } from "framer-motion";
+import { CalendarClock, Radio, BadgeCheck, ExternalLink } from "lucide-react";
+import type { ProvisionalSlot } from "@/lib/calendar";
+import { OFFICIAL_2026_RACES } from "@/lib/dataSources";
 
 /* ---------- gorgeous circuit image placeholder ---------- */
-function CircuitArt({ race }: { race: RaceEntry }) {
+function CircuitArt({ race }: { race: (typeof OFFICIAL_2026_RACES)[number] }) {
   return (
     <div className="relative h-40 overflow-hidden rounded-2xl border border-white/10 sm:h-44"
       style={{ background: `linear-gradient(135deg, ${race.color}30 0%, #0A1120 55%, ${race.color}14 100%)` }}>
@@ -38,14 +32,14 @@ function CircuitArt({ race }: { race: RaceEntry }) {
         <div>
           <p className="text-[30px] leading-none drop-shadow-lg">{race.flag}</p>
           <p className="mt-1.5 font-display text-[13px] font-bold uppercase tracking-[0.14em] text-white/90">{race.venue}</p>
-          <p className="text-[10.5px] text-white/45">{race.city} · {race.country}</p>
+          <p className="text-[12px] text-white/80">{race.city} · {race.country}</p>
         </div>
-        <span className="rounded-lg px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-black" style={{ background: race.color }}>
+        <span className="rounded-lg px-2 py-1 font-mono text-[12px] font-bold uppercase tracking-wider text-black" style={{ background: race.color }}>
           {race.date}
         </span>
       </div>
       {race.verified && (
-        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-[#27F4D2]/40 bg-[#052520]/80 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#27F4D2] backdrop-blur">
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-[#27F4D2]/40 bg-[#052520]/80 px-2 py-0.5 text-[12px] font-bold uppercase tracking-widest text-[#27F4D2] backdrop-blur">
           <BadgeCheck className="h-3 w-3" /> Verified
         </span>
       )}
@@ -53,48 +47,8 @@ function CircuitArt({ race }: { race: RaceEntry }) {
   );
 }
 
-/* ---------- accordion section ---------- */
-function AccordionSection({ icon, title, texts, open, onToggle, color }: {
-  icon: string; title: string; texts: string[]; open: boolean; onToggle: () => void; color: string;
-}) {
-  const Icon = ICONS[icon] ?? Flag;
-  return (
-    <div className={`overflow-hidden rounded-xl border transition-colors ${open ? "border-white/20 bg-white/[0.055]" : "border-white/8 bg-white/[0.02] hover:border-white/16"}`}>
-      <button onClick={onToggle} className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left ${open ? "acc-open" : ""}`}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10" style={{ background: `${color}18` }}>
-          <Icon className="h-3.5 w-3.5" style={{ color }} />
-        </span>
-        <span className="flex-1 font-head text-[13px] font-bold text-white/85">{title}</span>
-        <ChevronDown className="acc-spin h-4 w-4 text-white/40" />
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="space-y-2.5 px-4 pb-4 pt-1">
-              {texts.map((t, i) => (
-                <motion.p key={i}
-                  initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.08 + i * 0.07, duration: 0.35 }}
-                  className="flex gap-2 text-[12.5px] leading-relaxed text-white/65">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: color }} />
-                  {t}
-                </motion.p>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 /* ---------- 2026 completed race card ---------- */
-export function RaceCard({ race }: { race: RaceEntry }) {
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
-
+export function RaceCard({ race }: { race: (typeof OFFICIAL_2026_RACES)[number] }) {
   return (
     <motion.article
       initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-30px" }}
@@ -106,27 +60,19 @@ export function RaceCard({ race }: { race: RaceEntry }) {
       {/* meta row */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
         <h3 className="mr-auto font-display text-[17px] font-black tracking-wide text-white">{race.name}</h3>
-        {race.winner && (
-          <span className="rounded-full border border-[#FFD23F]/30 bg-[#FFD23F]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FFD23F]">
-            🏆 {race.winner}
-          </span>
-        )}
-        <span className="rounded-full bg-white/6 px-2.5 py-1 font-mono text-[10px] text-white/50">{race.laps} laps · {race.length}</span>
-        <span className="rounded-full bg-white/6 px-2.5 py-1 text-[10px] text-white/50">{race.type}</span>
+        <span className="rounded-full bg-white/6 px-2.5 py-1 font-mono text-[12px] text-white/85">{race.country}</span>
       </div>
-
-      <p className="mt-2.5 text-[12.5px] leading-relaxed text-white/55">{race.sections[0].text[0]}</p>
-
-      {/* accordion */}
-      <div className="mt-4 space-y-2">
-        <p className="px-1 font-display text-[9.5px] font-bold uppercase tracking-[0.3em] text-white/35">
-          How it ran & ended — 6 sections, tap to open
-        </p>
-        {race.sections.map((s, i) => (
-          <AccordionSection key={i} icon={s.icon} title={s.title} texts={s.text}
-            open={openIdx === i} onToggle={() => setOpenIdx(openIdx === i ? null : i)} color={race.color} />
-        ))}
+      <div className="glass-teal mt-4 flex items-center justify-between gap-3 rounded-2xl p-4">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#27F4D2]/70">Official race winner</p>
+          <p className="mt-1 font-display text-[16px] font-bold text-white">{race.winner}</p>
+        </div>
+        <BadgeCheck className="h-5 w-5 shrink-0 text-[#27F4D2]" />
       </div>
+      <a href={race.source.href} target="_blank" rel="noreferrer"
+        className="mt-3 inline-flex items-center gap-1.5 px-1 text-[12px] font-semibold text-white/80 transition hover:text-[#27F4D2]">
+        Source · Formula 1 official calendar & results <ExternalLink className="h-3 w-3" />
+      </a>
     </motion.article>
   );
 }
@@ -152,10 +98,10 @@ export function FutureRaceCard({ slot }: { slot: ProvisionalSlot }) {
         <div className="absolute bottom-3 left-4">
           <p className="text-[26px] leading-none">{slot.flag}</p>
           <p className="mt-1 font-display text-[12.5px] font-bold uppercase tracking-[0.14em] text-white/85">{slot.name}</p>
-          <p className="text-[10.5px] text-white/40">{slot.venue}</p>
+          <p className="text-[12px] text-white/80">{slot.venue}</p>
         </div>
         {upcoming && (
-          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-[#27F4D2]/40 bg-[#052520]/70 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#27F4D2]">
+          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full border border-[#27F4D2]/40 bg-[#052520]/70 px-2 py-0.5 text-[12px] font-bold uppercase tracking-widest text-[#27F4D2]">
             <CalendarClock className="h-3 w-3" /> Opener expected
           </span>
         )}
@@ -163,9 +109,9 @@ export function FutureRaceCard({ slot }: { slot: ProvisionalSlot }) {
 
       <div className="mt-4">
         <h3 className="font-display text-[16px] font-black tracking-wide text-white/90">{slot.name} {slot.status === "upcoming" ? "" : ""}</h3>
-        <p className="mt-1 text-[12px] text-white/45">{slot.date}</p>
+        <p className="mt-1 text-[12px] text-white/80">{slot.date}</p>
         <div className="mt-3 rounded-xl border border-white/8 bg-white/[0.02] p-3.5">
-          <p className="flex items-center gap-2 text-[11.5px] font-semibold text-white/55">
+          <p className="flex items-center gap-2 text-[12px] font-semibold text-white/85">
             <Radio className="h-3.5 w-3.5 text-[#27F4D2]" />
             {slot.note ?? "This slot lights up automatically the moment data flows in — strategy, moments, results, championship impact and trivia, exactly like the 2026 cards."}
           </p>
@@ -174,7 +120,7 @@ export function FutureRaceCard({ slot }: { slot: ProvisionalSlot }) {
             <div className="shimmer-line h-2.5 w-1/2 rounded-full" />
             <div className="shimmer-line h-2.5 w-2/3 rounded-full" />
           </div>
-          <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-white/30">Wired for future data · reusable component</p>
+          <p className="mt-3 text-[12px] uppercase tracking-[0.2em] text-white/75">Wired for future data · reusable component</p>
         </div>
       </div>
     </motion.article>

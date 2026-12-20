@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SPEEDRISE · Formula 1 Analytics
 
-## Getting Started
+An interactive Formula 1 season companion built with Next.js, React, TypeScript, Framer Motion and Recharts. The app combines source-linked season standings and race results with clearly labeled analytical models and a user-fed race data pipeline.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Use `npm run build` for a production build and `npm run lint` for ESLint.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## App map
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/` contains the home page, analytics hubs, product detail route, race calendar and Data Lab.
+- `src/lib/f1data.ts` contains the season standings and chooser data used across analytics products.
+- `src/lib/dataSources.ts` centralizes source links, the data-method note and the official 2026 calendar/results shown in the UI.
+- `src/lib/analytics/` contains the product registry and scenario calculations; product definitions return chart steps, explanatory copy and a rubric-style verdict.
+- `src/lib/engine/` cleanses an imported race feed, integrates lap and pit data, derives insights and builds product outputs.
+- `src/components/` contains shared visualizations, calendar cards, navigation and UI panels.
 
-## Learn More
+## Data and interpretation
 
-To learn more about Next.js, take a look at the following resources:
+The 2026 driver and constructor standings and official race results link to Formula 1's results archive. The calendar also links to the FIA schedule announcement. Source links and check dates are maintained in `src/lib/dataSources.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Round-by-round curves and many product scores are illustrative models derived from season totals. They are not official points by round, timing data, telemetry or calibrated probabilities. The interface identifies this wherever those visualizations appear. Data Lab results come from the JSON feed supplied by the user; the cleanse log records repairs, warnings and dropped rows. A feed can include `source: { "label": "...", "url": "https://..." }`; the app displays that source as user-supplied rather than independently verified.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The Data Lab starts empty and accepts a pasted feed or a JSON file. Feed input is processed in the browser and is not saved to a server.
 
-## Deploy on Vercel
+## Service integration boundary
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Firebase, accounts, cloud storage, server-side entitlements and payment processing are not connected. Premium unlocks are a local demonstration flow. The registry, source metadata and feed pipeline remain separated so a later backend can be added without changing the chart component contract.

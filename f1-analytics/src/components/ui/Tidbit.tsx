@@ -29,7 +29,7 @@ export function Titbits({ facts, accent = "#27F4D2", label = "Titbits" }: { fact
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px", amount: 0.25 }}
+      initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px", amount: 0.25 }}
       transition={{ duration: 0.55, ease: "easeOut" }}
       className="relative overflow-hidden rounded-2xl border border-white/10"
       style={{ background: `linear-gradient(100deg, rgba(255,255,255,0.045), transparent 55%), linear-gradient(180deg, rgba(10,17,32,0.9), rgba(7,12,24,0.94))` }}
@@ -42,7 +42,7 @@ export function Titbits({ facts, accent = "#27F4D2", label = "Titbits" }: { fact
           <Sparkles className="h-4 w-4" style={{ color: accent }} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[9.5px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>{label}</p>
+          <p className="font-display text-[12px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>{label}</p>
           <div className="mt-1 min-h-[40px] flex-1 sm:min-h-[24px]">
             <AnimatePresence mode="wait">
               <motion.p key={i}
@@ -82,7 +82,7 @@ export function WhiteQuotePanel({
   return (
     <motion.div
       initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, margin: "-40px", amount: 0.25 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, margin: "-40px", amount: 0.25 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="relative py-5"
     >
       {/* race photography as the shadow */}
@@ -96,7 +96,7 @@ export function WhiteQuotePanel({
       {/* the white panel */}
       <motion.div
         initial={{ scale: 0.97, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: false, amount: 0.3 }} transition={{ duration: 0.6, delay: 0.12, ease: "easeOut" }}
+        viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: 0.12, ease: "easeOut" }}
         className="relative rounded-3xl bg-[#F5F7FB] p-6 shadow-[0_28px_80px_rgba(3,6,14,0.6)] sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
@@ -105,7 +105,7 @@ export function WhiteQuotePanel({
             <Quote className="h-5 w-5 text-white" strokeWidth={2.6} />
           </span>
           {chip && (
-            <span className="rounded-full px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#0A0F1C]"
+            <span className="rounded-full px-3 py-1 text-[12px] font-bold uppercase tracking-[0.22em] text-[#0A0F1C]"
               style={{ background: accent }}>{chip}</span>
           )}
         </div>
@@ -115,7 +115,7 @@ export function WhiteQuotePanel({
         <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-[#0A0F1C]/10 pt-4">
           <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
           <p className="font-display text-[12px] font-bold uppercase tracking-[0.16em] text-[#0A0F1C]">{who}</p>
-          <p className="text-[11px] text-[#0A0F1C]/55">{where}</p>
+          <p className="text-[12px] text-[#0A0F1C]/55">{where}</p>
         </div>
       </motion.div>
     </motion.div>
@@ -131,18 +131,18 @@ export function StatDrop({ value, label, sub, accent = "#27F4D2" }: { value: str
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, margin: "-40px", amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }}
+      viewport={{ once: true, margin: "-40px", amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }}
       className="glass relative overflow-hidden rounded-2xl px-6 py-5"
     >
       <motion.span
         initial={{ scale: 0.8, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: false, amount: 0.3 }}
+        viewport={{ once: true, amount: 0.3 }}
         transition={{ type: "spring", stiffness: 140, damping: 16, delay: 0.1 }}
         className="block font-mono text-[34px] font-bold leading-none" style={{ color: accent }}>
         {value}
       </motion.span>
-      <p className="mt-2 font-display text-[11px] font-bold uppercase tracking-[0.22em] text-white/80">{label}</p>
-      {sub && <p className="mt-1 text-[11.5px] leading-snug text-white/50">{sub}</p>}
+      <p className="mt-2 font-display text-[12px] font-bold uppercase tracking-[0.22em] text-white/80">{label}</p>
+      {sub && <p className="mt-1 text-[12px] leading-snug text-white/85">{sub}</p>}
       <span className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl"
         style={{ background: `radial-gradient(circle, ${accent}44, transparent 70%)` }} />
     </motion.div>

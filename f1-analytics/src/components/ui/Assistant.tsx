@@ -19,7 +19,7 @@ const TONE_HEX: Record<Tone, string> = {
 };
 
 const GREETINGS: Record<string, { text: string; tone: Tone }> = {
-  "/": { text: "Welcome to SPEEDRISE HQ! I'm VELO, your paddock companion. Scroll the championship dashboard, catch the newsroom, or tap any driver card to meet the stars. Ask me anything — I live for this!", tone: "teal" },
+  "/": { text: "Welcome to SPEEDRISE HQ! I'm Mr. Prix, your paddock companion. Scroll the championship dashboard, catch the newsroom, or tap any driver card to meet the stars. Ask me anything — I live for this!", tone: "teal" },
   "/race-center": { text: "Race Center — my favourite room! Start with Tyre Decoder: pick a round, choose up to 3 drivers, and watch 6 steps of strategy decode. Pro tip: the undercut window chart is where races are secretly won.", tone: "teal" },
   "/paddock-corner": { text: "Paddock Corner, team HQ territory! Try Team Form Cycle on Mercedes — watch the 736-point championship breathing. The Development War Room is the paddock's juiciest gossip machine.", tone: "gold" },
   "/drivers-lounge": { text: "Driver's Lounge! Print some DNA — Antonelli vs Verstappen is a generational matchup. And the Team-mate Duel settles garage debates with receipts. Ready when you are!", tone: "green" },
@@ -98,18 +98,18 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="font-display text-[11px] font-bold uppercase tracking-[0.22em] text-white">Velo</p>
-                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-white/60">AI Guide</span>
-                    <button onClick={() => setMsg(null)} className="ml-auto rounded-full p-0.5 text-white/40 transition hover:bg-white/10 hover:text-white"><X className="h-3.5 w-3.5" /></button>
-                    <button onClick={() => setMinimized(true)} className="rounded-full p-0.5 text-white/40 transition hover:bg-white/10 hover:text-white"><Minus className="h-3.5 w-3.5" /></button>
+                    <p className="font-display text-[12px] font-bold uppercase tracking-[0.22em] text-white">Mr. Prix</p>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-white/60">Paddock Guide</span>
+                    <button onClick={() => setMsg(null)} className="ml-auto rounded-full p-0.5 text-white/80 transition hover:bg-white/10 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => setMinimized(true)} className="rounded-full p-0.5 text-white/80 transition hover:bg-white/10 hover:text-white"><Minus className="h-3.5 w-3.5" /></button>
                   </div>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/85">{msg.text}</p>
                   <div className="mt-3 flex gap-1.5">
-                    <button onClick={surprise} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10.5px] font-semibold text-white/75 transition hover:bg-white/15 hover:text-white">
+                    <button onClick={surprise} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[12px] font-semibold text-white/75 transition hover:bg-white/15 hover:text-white">
                       ✦ Surprise me
                     </button>
-                    <button onClick={() => setMinimized(true)} className="rounded-full border border-white/10 px-2.5 py-1 text-[10.5px] font-semibold text-white/50 transition hover:text-white/80">
-                      Later, Velo
+                    <button onClick={() => setMinimized(true)} className="rounded-full border border-white/10 px-2.5 py-1 text-[12px] font-semibold text-white/85 transition hover:text-white/80">
+                      Later, Mr. Prix
                     </button>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
           whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.92 }}
           className={`relative flex h-13 w-13 items-center justify-center rounded-full ${minimized ? "anim-pulse-glow-red" : "anim-pulse-glow"}`}
           style={{ height: 52, width: 52, background: "linear-gradient(135deg,#E10600,#FF7AC8 60%,#27F4D2)" }}
-          aria-label="Velo assistant"
+          aria-label="Mr. Prix paddock guide"
         >
           <Zap className="h-5 w-5 text-white" strokeWidth={2.5} />
           {!minimized && !peek && (

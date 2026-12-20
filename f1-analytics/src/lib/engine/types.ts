@@ -20,6 +20,7 @@ export interface RawLapRow {
 export interface RawFeed {
   season: string | number; round: string | number;
   raceName: string; circuit?: string; date?: string;
+  source?: { label: string; url?: string };
   weather?: string; airTemp?: string; trackTemp?: string;
   results: RawResultRow[];
   quali?: RawQualiRow[];
@@ -51,6 +52,7 @@ export interface CleanDriver {
 
 export interface CleanFeed {
   season: string; round: string; raceName: string; circuit: string; date: string;
+  source?: { label: string; url?: string };
   weather: string; airTemp: string; trackTemp: string; totalLaps: number;
   drivers: CleanDriver[];
   sourceRows: { results: number; quali: number; pits: number; laps: number };

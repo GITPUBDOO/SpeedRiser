@@ -9,7 +9,7 @@ const config: PageConfig = {
   eyebrow: "Driver Analytics · 3 products",
   accent: "#27F4D2",
   heroImage: IMG.battle,
-  what: "The Driver's Lounge profiles the 2026 grid's personalities in numbers: DNA fingerprints (pace, aggression, tyre care, nerve), one-lap violence on Saturdays (Qualifying Mastery), and the sport's purest contest — the same-garage duel. Click driver chips anywhere on SPEEDRISE to open their glassy spotlight card with stats and real quotes.",
+  what: "The Driver's Lounge compares driver profiles, qualifying patterns and teammate pairings. Click driver chips to open a source-aware spotlight with official season points and clearly labeled modeled curves.",
   why: "The grid, personified",
   how: [
     "Choose drivers in each customizer — compare a champion, a rival or a teammate pairing.",

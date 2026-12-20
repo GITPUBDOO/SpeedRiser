@@ -34,7 +34,7 @@ const config: PageConfig = {
     [
       "Saudi Arabia's cancellation made 2026 a 23-round championship — the calendar's first geopolitical edit in years.",
       "The oldest record Antonelli broke — youngest champion — had stood since Vettel's 2010 heroics at Red Bull.",
-      "A maximum-score season (win + fastest lap every round) is 695 points — 2026's champion banked 427 of them.",
+      "A maximum-score season (win + fastest lap every round) is 695 points — 2026's champion banked 442 of them.",
     ],
   ],
 };

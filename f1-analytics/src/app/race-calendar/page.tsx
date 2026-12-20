@@ -1,153 +1,106 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { CalendarDays, Compass, Sparkles, History, Rocket } from "lucide-react";
-import { RACES_2026, SEASON_2026_INTRO, SEASON_2027, SEASON_2027_INTRO } from "@/lib/calendar";
-import { RaceCard, FutureRaceCard } from "@/components/calendar/RaceAccordion";
+import { motion } from "framer-motion";
+import { CalendarDays, Compass, ExternalLink } from "lucide-react";
+import { RaceCalendarClient } from "@/components/calendar/RaceCalendarClient";
 import { Titbits } from "@/components/ui/Tidbit";
 import { useAssistant } from "@/components/ui/Assistant";
 import { useEffect } from "react";
+import { OFFICIAL_2026_RACES, DATA_SOURCES } from "@/lib/dataSources";
+import { DataTrust } from "@/components/ui/DataTrust";
 
 const CALENDAR_FACTS = [
   [
-    "The 2026 calendar was planned for 24 rounds — the Saudi Arabian Grand Prix was cancelled, making it a 23-race championship.",
-    "Bahrain found a home at Malaysia's Sepang circuit after postponement — the season's most dramatic calendar plot twist.",
-    "Madrid replaced Barcelona as the Spanish GP host in 2026, and Imola left the calendar entirely.",
+    "The official Formula 1 schedule lists 23 race weekends for the 2026 season.",
+    "The Bahrain Grand Prix was held at Sepang, Malaysia, on 2–4 October.",
+    "The season closed at Yas Marina, Abu Dhabi, on 4–6 December.",
   ],
   [
-    "The Azerbaijan GP ran on a Saturday in 2026 — a first for the modern calendar, honouring the nation's Remembrance Day.",
-    "Cadillac became the grid's 11th team in 2026 — the first new American F1 entry in decades.",
-    "Aston Martin entered the exclusive Honda works era in 2026; Audi arrived as a full works team from the season's first lights.",
+    "The official schedule includes two Spanish rounds: Barcelona-Catalunya and Madrid.",
+    "The 2026 schedule and race winners link directly to Formula 1’s results archive.",
+    "Season curves elsewhere in SPEEDRISE are illustrative models based on final totals.",
   ],
 ];
 
 export default function RaceCalendarPage() {
-  const [season, setSeason] = useState<"y2026" | "y2027">("y2026");
   const { say } = useAssistant();
 
   useEffect(() => {
     const t = setTimeout(() => say(
-      "The calendar is built as a living component. 2026 shows all 23 completed chapters with six accordion sections each. 2027's shell is wired — the moment data flows, cards light up automatically. Same component, future-proof!",
+      "The 2026 calendar view uses Formula 1's official race archive. Open any round to check its winner and source.",
       "teal"
     ), 2400);
     return () => clearTimeout(t);
   }, [say]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
-      {/* HERO */}
-      <section className="relative overflow-hidden rounded-[28px] border border-white/10"
-        style={{ background: "linear-gradient(120deg, rgba(13,21,38,0.96), rgba(7,12,24,0.98))" }}>
+    <div className="mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6">
+      {/* HERO (540px · 60% Image / 40% Text) */}
+      <section className="sr-frame relative overflow-hidden rounded-[28px] border border-white/12 lg:grid lg:h-[calc(100svh-84px)] lg:min-h-[540px] lg:max-h-[780px] lg:grid-cols-5"
+        style={{ background: "linear-gradient(120deg, rgba(13,21,38,0.97), rgba(7,12,24,0.99))" }}>
         <motion.span className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl"
-          style={{ background: "radial-gradient(circle, #FF7AC828, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, #FF7AC82e, transparent 70%)" }}
           animate={{ scale: [1, 1.3, 1], opacity: [0.4, 0.8, 0.4] }} transition={{ duration: 6, repeat: Infinity }} />
-        <div className="grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7AC8]/40 bg-[#FF7AC8]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FF7AC8]">
-              <CalendarDays className="h-3 w-3" /> The 23-chapter season
-            </motion.p>
-            <motion.h1 initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.6 }}
-              className="mt-4 font-display text-[34px] font-black leading-[1.05] tracking-tight text-white sm:text-[52px]">
-              Race <span className="text-gradient">Calendar</span>
-            </motion.h1>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
-              className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-white/60">
-              Every 2026 Grand Prix as a six-section story: how it ran, the strategy, key moments, how it ended,
-              its championship impact — and paddock trivia. Tap any section to open, read, close, and wander to the next.
-              And 2027? The same reusable component is already wired for the future.
-            </motion.p>
-            <div className="glass mt-6 rounded-2xl p-5">
-              <p className="flex items-center gap-2 font-display text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#FF7AC8]">
-                <Compass className="h-3.5 w-3.5" /> How to use it
-              </p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                {[
-                  "Switch seasons with the 2026 / 2027 tabs above the grid.",
-                  "Open any Grand Prix card and tap through its six accordion sections.",
-                  "Verified rounds carry a teal badge — headline facts are official.",
-                ].map((h, i) => (
-                  <div key={i} className="flex gap-2.5">
-                    <span className="font-mono text-[12px] font-bold text-[#FF7AC8]">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="text-[12px] leading-snug text-white/60">{h}</p>
-                  </div>
-                ))}
-              </div>
+
+        {/* 40% Text */}
+        <div className="relative z-10 flex flex-col justify-center p-6 sm:p-9 lg:col-span-2">
+          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#FF7AC8]/45 bg-[#FF7AC8]/15 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.22em] text-[#FF7AC8]">
+            <CalendarDays className="h-3.5 w-3.5" /> The 23-chapter season
+          </motion.p>
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14, duration: 0.6 }}
+            className="mt-4 font-display text-[32px] font-black leading-[1.04] tracking-tight text-white sm:text-[44px]">
+            Race <span className="text-gradient">Calendar</span>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.24 }}
+            className="mt-3 text-[14px] leading-relaxed text-white/70">
+            A source-linked record of every 2026 Grand Prix and winner — built ready for the tight 24-race 2027 calendar.
+          </motion.p>
+          <div className="glass mt-5 rounded-2xl p-4">
+            <p className="flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.22em] text-[#FF7AC8]">
+              <Compass className="h-3.5 w-3.5" /> How to use it
+            </p>
+            <div className="mt-2.5 space-y-2">
+              {[
+                "Scan every round in official sequence.",
+                "Spot winners, venues & dates at a glance.",
+                "Open any card's source link for official FIA archives.",
+              ].map((h, i) => (
+                <div key={i} className="flex gap-2.5">
+                  <span className="font-mono text-[12px] font-bold text-[#FF7AC8]">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="text-[12px] leading-snug text-white/65">{h}</p>
+                </div>
+              ))}
             </div>
           </div>
-          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35, duration: 0.7 }}
-            className="relative lg:col-span-2">
-            <div className="anim-float relative overflow-hidden rounded-3xl border border-white/12" style={{ boxShadow: "0 24px 70px rgba(0,0,0,0.5), 0 0 50px rgba(255,122,200,0.14)" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/eef02426b296.jpeg" alt="F1 cars battling" className="h-64 w-full object-cover sm:h-80" />
-              <span className="absolute inset-0 bg-gradient-to-t from-[#070C18] via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <p className="font-display text-[11px] font-bold uppercase tracking-[0.24em] text-white/85">23 rounds · 1 history</p>
-                <span className="rounded-full bg-[#FF7AC8] px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest text-black">Calendar</span>
-              </div>
-            </div>
-          </motion.div>
         </div>
+
+        {/* 60% Bright Local Image */}
+        <motion.div initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.85, ease: "easeOut" }}
+          className="relative min-h-[260px] overflow-hidden lg:col-span-3 lg:h-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/track-monaco.jpg"
+            alt="Monaco Grand Prix circuit"
+            className="h-full w-full object-cover object-center brightness-105 contrast-105 saturate-110 transition duration-700 hover:scale-105"
+          />
+          <span className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#090F1E] via-[#090F1E]/50 to-transparent" />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#070C18]/75 to-transparent" />
+          <span className="absolute bottom-5 right-5 rounded-full border border-[#FF7AC8]/55 bg-[#070C18]/70 px-3.5 py-1.5 font-mono text-[12px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur">
+            23 official rounds
+          </span>
+        </motion.div>
       </section>
 
-      {/* season switcher */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <div className="glass inline-flex rounded-2xl p-1.5">
-          {([["y2026", "🏁 2026 Season — completed", History], ["y2027", "🚀 2027 Season — wired", Rocket]] as const).map(([key, label, Icon]) => (
-            <button key={key} onClick={() => setSeason(key)}
-              className={`relative flex items-center gap-1.5 rounded-xl px-4 py-2.5 font-head text-[13px] font-bold transition ${season === key ? "text-black" : "text-white/60 hover:text-white"}`}>
-              {season === key && (
-                <motion.span layoutId="seasonPill" className="absolute inset-0 rounded-xl"
-                  style={{ background: key === "y2026" ? "linear-gradient(90deg,#FFD23F,#FF8A3B)" : "linear-gradient(90deg,#27F4D2,#4D9FFF)" }}
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }} />
-              )}
-              <Icon className="relative h-3.5 w-3.5" />
-              <span className="relative">{label}</span>
-            </button>
-          ))}
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.p key={season} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="max-w-md text-right text-[12px] leading-relaxed text-white/45">
-            {season === "y2026"
-              ? `${SEASON_2026_INTRO.label} — ${SEASON_2026_INTRO.rounds} rounds. ${SEASON_2026_INTRO.note}`
-              : SEASON_2027_INTRO.note}
-          </motion.p>
-        </AnimatePresence>
-      </div>
+      <RaceCalendarClient />
 
-      {/* grid */}
-      <AnimatePresence mode="wait">
-        <motion.div key={season} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.4 }}
-          className="mt-6">
-          {season === "y2026" ? (
-            <>
-              <div className="grid gap-5 md:grid-cols-2">
-                {RACES_2026.map(r => <RaceCard key={r.id} race={r} />)}
-              </div>
-              <div className="mt-10">
-                <Titbits facts={CALENDAR_FACTS[0]} accent="#FF7AC8" label="Calendar Titbits" />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {SEASON_2027.map(s => <FutureRaceCard key={s.id} slot={s} />)}
-              </div>
-              <div className="mt-10">
-                <Titbits facts={CALENDAR_FACTS[1]} accent="#27F4D2" label="Future-wired Titbits" />
-              </div>
-            </>
-          )}
-        </motion.div>
-      </AnimatePresence>
+      <div className="mt-10"><Titbits facts={CALENDAR_FACTS[0]} accent="#FF7AC8" label="Calendar notes" /></div>
 
       {/* data honesty note */}
-      <p className="mx-auto mt-8 max-w-2xl text-center text-[11px] leading-relaxed text-white/30">
-        Rounds marked <span className="text-[#27F4D2]">VERIFIED</span> carry officially reported facts (formula1.com, FIA, season coverage).
-        Unmarked rounds present high-level narrative and circuit context; round-by-round visuals across SPEEDRISE are modelled from official totals.
-      </p>
+      <div className="mx-auto mt-8 max-w-2xl text-center text-[12px] leading-relaxed text-white/75">
+        <DataTrust compact />
+        <a className="mt-2 inline-flex items-center gap-1 text-[#27F4D2] hover:underline" href={DATA_SOURCES.fiaCalendar.href} target="_blank" rel="noreferrer">FIA calendar source <ExternalLink className="h-3 w-3" /></a>
+      </div>
     </div>
   );
 }

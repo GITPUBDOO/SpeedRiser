@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CreditCard, ShieldCheck, LogOut, User, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
+import type { User as FirebaseUser } from "firebase/auth";
+import { isFirebaseConfigured } from "@/lib/firebase/client";
+import {
+  listenAuth,
+  loadEntitlements,
+  saveEntitlements,
+  signInWithGoogle,
+  signOutUser,
+} from "@/lib/firebase/auth";
+import { usePremium } from "@/components/ui/Premium";
+import type { PlanId } from "@/lib/payments/pricing";
+
+declare global {
+  interface Window {
+    Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise(resolve => {
+    if (typeof window === "undefined") return resolve(false);
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProduct?: string }) {
+  const { premium, owned, unlockAll, unlockProduct } = usePremium();
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [planId, setPlanId] = useState<PlanId>("pro_monthly");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) return;
+    return listenAuth(async u => {
+      setUser(u);
+      if (u) {
+        const ent = await loadEntitlements(u.uid);
+        if (ent.premium) unlockAll();
+        ent.owned.forEach(p => unlockProduct(p));
+      }
+    });
+  }, [unlockAll, unlockProduct]);
+
+  const handleGoogleSignIn = async () => {
+    setBusy("auth");
+    setNotice(null);
+    try {
+      await signInWithGoogle();
+      setNotice({ kind: "ok", text: "Signed in with Google — entitlements synced with Firestore." });
+    } catch (e) {
+      setNotice({ kind: "err", text: e instanceof Error ? e.message : "Sign-in failed." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleStripeCheckout = async () => {
+    setBusy("stripe");
+    setNotice(null);
+    try {
+      const res = await fetch("/api/payments/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planId,
+          productName: planId === "single" ? defaultProduct : "",
+          uid: user?.uid ?? "guest",
+          email: user?.email ?? undefined,
+        }),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setNotice({ kind: "err", text: data.error ?? "Stripe checkout unavailable." });
+        return;
+      }
+      window.location.href = data.url;
+    } catch {
+      setNotice({ kind: "err", text: "Network error launching Stripe checkout." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleRazorpayCheckout = async () => {
+    setBusy("razorpay");
+    setNotice(null);
+    try {
+      const ok = await loadRazorpayScript();
+      if (!ok) {
+        setNotice({ kind: "err", text: "Could not load Razorpay checkout SDK." });
+        return;
+      }
+      const orderRes = await fetch("/api/payments/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planId,
+          productName: planId === "single" ? defaultProduct : "",
+          uid: user?.uid ?? "guest",
+        }),
+      });
+      const order = (await orderRes.json()) as {
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        keyId?: string;
+        name?: string;
+        description?: string;
+        error?: string;
+      };
+      if (!orderRes.ok || !order.orderId || !window.Razorpay) {
+        setNotice({ kind: "err", text: order.error ?? "Razorpay order failed." });
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "SPEEDRISE Analytics",
+        description: order.description,
+        order_id: order.orderId,
+        prefill: { email: user?.email ?? "" },
+        theme: { color: "#FACC15" },
+        handler: async (resp: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          const vRes = await fetch("/api/payments/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...resp,
+              planId,
+              productName: planId === "single" ? defaultProduct : "",
+            }),
+          });
+          const vData = (await vRes.json()) as { verified?: boolean; error?: string };
+          if (vRes.ok && vData.verified) {
+            if (planId === "pro_monthly") unlockAll();
+            else unlockProduct(defaultProduct);
+            if (user) {
+              await saveEntitlements(user.uid, {
+                premium: planId === "pro_monthly" ? true : premium,
+                owned: planId === "single" ? [...new Set([...owned, defaultProduct])] : owned,
+                email: user.email,
+                provider: "razorpay",
+              });
+            }
+            setNotice({ kind: "ok", text: "Payment verified via Razorpay — access unlocked!" });
+          } else {
+            setNotice({ kind: "err", text: vData.error ?? "Payment signature verification failed." });
+          }
+        },
+      });
+      rzp.open();
+    } catch {
+      setNotice({ kind: "err", text: "Network error launching Razorpay checkout." });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="sr-frame mx-auto mt-10 max-w-5xl rounded-3xl bg-[#0B1220]/95 p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div>
+          <p className="inline-flex items-center gap-1.5 font-mono text-[12px] font-bold uppercase tracking-[0.2em] text-[#22C55E]">
+            <ShieldCheck className="h-4 w-4" /> Real Auth &amp; Dual-Gateway Checkout
+          </p>
+          <h3 className="mt-1 font-display text-[24px] font-bold text-white">
+            Firebase Account + Stripe &amp; Razorpay
+          </h3>
+        </div>
+
+        {/* Auth Status */}
+        {user ? (
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#22C55E]/40 bg-[#22C55E]/10 px-4 py-2">
+            <User className="h-4 w-4 text-[#22C55E]" />
+            <span className="font-head text-[13px] font-bold text-white">{user.email}</span>
+            <button
+              onClick={() => signOutUser()}
+              className="ml-1 rounded-lg border border-white/15 px-2 py-1 text-[12px] text-white/80 hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={handleGoogleSignIn}
+            disabled={busy === "auth"}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 font-head text-[13px] font-bold text-white transition hover:border-[#3B82F6] hover:text-[#3B82F6] disabled:opacity-50"
+          >
+            <User className="h-4 w-4" />
+            {busy === "auth" ? "Signing in..." : isFirebaseConfigured ? "Sign in with Google" : "Firebase Keys Pending"}
+          </button>
+        )}
+      </div>
+
+      {/* Plan Toggle */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {[
+          {
+            id: "single" as PlanId,
+            title: "Single Product ($4 · ₹349)",
+            desc: `Unlocks ${defaultProduct} + Chart Catalogue rail + exact PDF print.`,
+            accent: "#F97316",
+          },
+          {
+            id: "pro_monthly" as PlanId,
+            title: "Pro Monthly ($18/mo · ₹1,499/mo)",
+            desc: "Unlocks ALL Riser's Analytics, Charts Catalogue & unlimited PDFs.",
+            accent: "#FACC15",
+          },
+        ].map(p => {
+          const active = planId === p.id;
+          return (
+            <button
+              key={p.id}
+              onClick={() => setPlanId(p.id)}
+              className="rounded-2xl border-2 p-4 text-left transition"
+              style={{
+                borderColor: active ? p.accent : "rgba(255,255,255,0.12)",
+                background: active ? `${p.accent}14` : "rgba(255,255,255,0.02)",
+              }}
+            >
+              <p className="font-display text-[18px] font-bold" style={{ color: p.accent }}>
+                {p.title}
+              </p>
+              <p className="mt-1 text-[13px] text-white/80">{p.desc}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Dual Gateway Buttons */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <button
+          onClick={handleStripeCheckout}
+          disabled={busy !== null}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#3B82F6] px-5 py-3.5 font-head text-[13.5px] font-black uppercase tracking-wider text-white transition hover:brightness-110 disabled:opacity-50"
+        >
+          <CreditCard className="h-4 w-4" />
+          {busy === "stripe" ? "Opening Stripe..." : "Pay with Stripe (Global Cards)"}
+        </button>
+
+        <button
+          onClick={handleRazorpayCheckout}
+          disabled={busy !== null}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#22C55E] px-5 py-3.5 font-head text-[13.5px] font-black uppercase tracking-wider text-[#070C18] transition hover:brightness-110 disabled:opacity-50"
+        >
+          <Sparkles className="h-4 w-4" />
+          {busy === "razorpay" ? "Opening Razorpay..." : "Pay with Razorpay (UPI / India)"}
+        </button>
+      </div>
+
+      {notice && (
+        <div
+          className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-[13px] font-medium ${
+            notice.kind === "ok"
+              ? "border-[#22C55E]/45 bg-[#22C55E]/10 text-[#22C55E]"
+              : "border-[#F97316]/45 bg-[#F97316]/10 text-[#F97316]"
+          }`}
+        >
+          {notice.kind === "ok" ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />}
+          <span>{notice.text}</span>
+        </div>
+      )}
+    </section>
+  );
+}
+

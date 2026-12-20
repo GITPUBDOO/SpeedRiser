@@ -125,7 +125,7 @@ export function integrate(pre: PreFeed, log: LogEntry[]): CleanFeed {
   if (flDriver) log.push({ stage: "integrate", level: "info", detail: `Fastest race lap: ${flDriver.name} — ${flDriver.fastestLapSec!.toFixed(3)}s.` });
 
   return {
-    season: pre.season, round: pre.round, raceName: pre.raceName, circuit: pre.circuit, date: pre.date,
+    season: pre.season, round: pre.round, raceName: pre.raceName, circuit: pre.circuit, date: pre.date, source: pre.source,
     weather: pre.weather, airTemp: pre.airTemp, trackTemp: pre.trackTemp, totalLaps: L,
     drivers,
     sourceRows: pre.sourceRows,

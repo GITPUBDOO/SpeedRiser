@@ -59,12 +59,12 @@ const titleTracker: AnalyticsConfig = {
       { name: "Runner-up", color: runner.color, values: pressureAxis.map(() => Math.round(clamp(35 + mulberry(seedOf("prR"))() * 55, 30, 96))) },
     ];
 
-    const titleIdx = Math.round(clamp(70 + (427 - getDriver(list[1] ?? "VER").points) / 4, 55, 97));
+    const titleIdx = Math.round(clamp(70 + (442 - getDriver(list[1] ?? "VER").points) / 4, 55, 97));
 
     const steps: StepDef[] = [
       { eyebrow: "Step 1 · The curves", title: "Cumulative points — the season as one line",
-        headline: `The official totals: ${champ.name} 427 · ${runner.name} ${runner.points}. The curves show how the margin was built.`,
-        readout: `+${427 - runner.points} pts margin`,
+        headline: `The official totals: ${champ.name} 442 · ${runner.name} ${runner.points}. The curves show how the margin was built.`,
+        readout: `+${442 - runner.points} pts margin`,
         chart: { kind: "wave", xLabels: raceAxis, series: cumSeries, yLabel: "championship points" },
         body: [`Champion curves ramp like hockey sticks: flat early while the car is being tuned, near-vertical once the package and the driver lock in.`,
           `Antonelli's curve (modelled placement, official totals) never surrendered the lead after China — a maiden win and a youngest-ever pole as a 19-year-old announced the arrival.`,
@@ -103,7 +103,7 @@ const titleTracker: AnalyticsConfig = {
     ];
 
     const verdict: VerdictDef = {
-      headline: `Antonelli's 2026 title: ${427} points, a +${427 - runner.points} final margin, clinched in Mexico City with four rounds to spare — the youngest World Champion in the sport's history at 20 years, 68 days.`,
+      headline: `Antonelli's 2026 title: ${442} points, a +${442 - runner.points} final margin, clinched in Mexico City with four rounds to spare — the youngest World Champion in the sport's history at 20 years, 68 days.`,
       rating: titleIdx,
       ratingLabel: "Historic coronation",
       verdictBadge: "ELITE",
@@ -111,8 +111,8 @@ const titleTracker: AnalyticsConfig = {
         `The record book rewrites: youngest champion ever (breaking Vettel's 23y 133d from 2010), first Italian champion since Alberto Ascari in 1953, and Mercedes' first drivers' crown since the hybrid glory days — paired with a ninth constructors' title.`,
         `Export the PDF: this is a season historians will cite — and the Tracker just archived how it felt, round by round.`],
       stats: [
-        { label: "Champion", value: "Antonelli · 427" },
-        { label: "Margin", value: `+${427 - runner.points} pts` },
+        { label: "Champion", value: "Antonelli · 442" },
+        { label: "Margin", value: `+${442 - runner.points} pts` },
         { label: "Clinched", value: "Mexico City, R19" },
         { label: "Record", value: "20y 68d — youngest ever" },
       ],
@@ -252,7 +252,7 @@ const pointsPyramid: AnalyticsConfig = {
   name: "Points Pyramid",
   icon: "layers",
   tagline: "Where do champions actually bank their points? Decompose any campaign into wins, podiums, fourths... and the quiet scores that build tables.",
-  what: "A 427-point season is a pyramid: a few golden wins at the apex, podiums in the middle band, and a base of quiet P5-P8 finishes that no one remembers but the table never forgets. The Pyramid decomposes points by finishing position to reveal each scoring fingerprint.",
+  what: "A 442-point season is a pyramid: a few golden wins at the apex, podiums in the middle band, and a base of quiet P5-P8 finishes that no one remembers but the table never forgets. The Pyramid decomposes points by finishing position to reveal each scoring fingerprint.",
   howTo: [
     "Select up to three drivers to decompose.",
     "Walk the pyramid: apex (wins), core (podiums), base (quiet scores) and the consistency share.",
@@ -340,7 +340,7 @@ const pointsPyramid: AnalyticsConfig = {
       { eyebrow: "Step 3 · Apex share", title: "The apex share — win-driven or base-driven?",
         headline: `For ${getDriver(drivers[0]).name}: how much of the ${getDriver(drivers[0]).points} points came from the apex vs the core and base.`,
         chart: { kind: "donut", slices: apexDonut, center: `${getDriver(drivers[0]).points} pts` },
-        body: [`Apex-driven champions (like this 2026 season: 250 of 427 from wins) win titles spectacularly; base-driven runners-up lose them honourably.`,
+        body: [`Apex-driven champions (like this 2026 season: 250 of 442 from wins) win titles spectacularly; base-driven runners-up lose them honourably.`,
           `The donut prices risk: apex-heavy campaigns depend on a fast car staying fast — a development stall collapses everything.`,
           `Balanced pyramids are the best title defences: they survive bad weekends without losing table position.`] },
       { eyebrow: "Step 4 · Consistency ledger", title: "Scoring consistency rating",
@@ -374,12 +374,12 @@ const pointsPyramid: AnalyticsConfig = {
       ratingLabel: pyramidIdx >= 65 ? "Complete scorer" : pyramidIdx >= 45 ? "Core professional" : "Quiet banker",
       verdictBadge: pyramidIdx >= 78 ? "ELITE" : pyramidIdx >= 58 ? "STRONG" : pyramidIdx >= 42 ? "BALANCED" : pyramidIdx >= 28 ? "COSTLY" : "SEVERE",
       body: [`Pyramid Index for ${drivers.map(d => getDriver(d).code).join(" / ")}: ${pyramidIdx}/100. The champion's reference decomposition: 250 apex points from 10 wins, a deep podium core (18 total podiums), and a base that never let a bad weekend cost table position.`,
-        `The pyramid explains why the runner-up's 316 felt closer than it was: apex parity (5 wins for Verstappen including Sepang) but a thinner core — silver cars kept banking 2nd-4th while red cars banked heroics and zeros.`,
+        `The pyramid explains why the runner-up's 341 felt closer than it was: apex parity (5 wins for Verstappen including Sepang) but a thinner core — silver cars kept banking 2nd-4th while red cars banked heroics and zeros.`,
         `Points are a shape, not just a number. Once you see campaigns as pyramids, the table stops lying to you.`],
       stats: [
         { label: "Selected apex", value: `${pyramidItems[0].value} wins` },
         { label: "Consistency", value: `${Math.round(avg(consistencyItems.map(c => c.value)))}%` },
-        { label: "Champion apex", value: "250 of 427 pts" },
+        { label: "Champion apex", value: "250 of 442 pts" },
         { label: "Pyramid index", value: `${pyramidIdx}/100` },
       ],
     };
