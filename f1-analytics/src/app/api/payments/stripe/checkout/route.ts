@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { PLANS, type PlanId } from "@/lib/payments/pricing";
-
-export const runtime = "nodejs";
+import { verifyBearerToken } from "@/lib/firebase/serverVerify";
 
 export async function POST(req: NextRequest) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -13,17 +12,24 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Verify real Firebase caller identity (never trust client-supplied uid/email)
+  const { user, error: authError } = await verifyBearerToken(req.headers.get("authorization"));
+  if (!user) {
+    return NextResponse.json({ error: authError ?? "Authentication required." }, { status: 401 });
+  }
+
   try {
     const body = (await req.json()) as {
       planId?: PlanId;
       productName?: string;
-      uid?: string;
-      email?: string;
     };
 
     const plan = body.planId ? PLANS[body.planId] : null;
     if (!plan) {
-      return NextResponse.json({ error: "Invalid planId. Use 'single' or 'pro_monthly'." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid planId. Use 'single' or 'bundle_6'." },
+        { status: 400 },
+      );
     }
 
     const stripe = new Stripe(secretKey);
@@ -33,7 +39,7 @@ export async function POST(req: NextRequest) {
 
     const session = await stripe.checkout.sessions.create({
       mode: plan.mode,
-      customer_email: body.email || undefined,
+      customer_email: user.email || undefined,
       line_items: [
         {
           quantity: 1,
@@ -49,7 +55,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       metadata: {
-        uid: body.uid ?? "guest",
+        uid: user.uid,
         planId: plan.id,
         productName: body.productName ?? "",
       },
@@ -63,4 +69,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-

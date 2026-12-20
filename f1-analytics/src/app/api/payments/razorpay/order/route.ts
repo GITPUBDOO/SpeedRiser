@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { PLANS, type PlanId } from "@/lib/payments/pricing";
-
-export const runtime = "nodejs";
+import { verifyBearerToken } from "@/lib/firebase/serverVerify";
 
 export async function POST(req: NextRequest) {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -15,16 +14,24 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Verify real Firebase caller identity (never trust client-supplied uid)
+  const { user, error: authError } = await verifyBearerToken(req.headers.get("authorization"));
+  if (!user) {
+    return NextResponse.json({ error: authError ?? "Authentication required." }, { status: 401 });
+  }
+
   try {
     const body = (await req.json()) as {
       planId?: PlanId;
       productName?: string;
-      uid?: string;
     };
 
     const plan = body.planId ? PLANS[body.planId] : null;
     if (!plan) {
-      return NextResponse.json({ error: "Invalid planId. Use 'single' or 'pro_monthly'." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid planId. Use 'single' or 'bundle_6'." },
+        { status: 400 },
+      );
     }
 
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
@@ -33,7 +40,7 @@ export async function POST(req: NextRequest) {
       currency: "INR",
       receipt: `sr_${plan.id}_${Date.now()}`,
       notes: {
-        uid: body.uid ?? "guest",
+        uid: user.uid,
         planId: plan.id,
         productName: body.productName ?? "",
       },
@@ -52,4 +59,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-

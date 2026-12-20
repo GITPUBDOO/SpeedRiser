@@ -68,14 +68,20 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
     setBusy("stripe");
     setNotice(null);
     try {
+      if (!user) {
+        setNotice({ kind: "err", text: "Please sign in with Google first so your purchase binds securely to your account." });
+        return;
+      }
+      const idToken = await user.getIdToken();
       const res = await fetch("/api/payments/stripe/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           planId,
           productName: planId === "single" ? defaultProduct : "",
-          uid: user?.uid ?? "guest",
-          email: user?.email ?? undefined,
         }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
@@ -95,18 +101,25 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
     setBusy("razorpay");
     setNotice(null);
     try {
+      if (!user) {
+        setNotice({ kind: "err", text: "Please sign in with Google first so your purchase binds securely to your account." });
+        return;
+      }
       const ok = await loadRazorpayScript();
       if (!ok) {
         setNotice({ kind: "err", text: "Could not load Razorpay checkout SDK." });
         return;
       }
+      const idToken = await user.getIdToken();
       const orderRes = await fetch("/api/payments/razorpay/order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           planId,
           productName: planId === "single" ? defaultProduct : "",
-          uid: user?.uid ?? "guest",
         }),
       });
       const order = (await orderRes.json()) as {
