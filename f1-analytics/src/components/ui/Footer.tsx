@@ -360,7 +360,7 @@ export default function Footer() {
                   <img
                     src="/images/speedriser-logo.png"
                     alt="SpeedRiser"
-                    className="h-10 w-auto object-contain mix-blend-screen brightness-110"
+                    className="sr-logo h-10 w-auto object-contain mix-blend-screen brightness-110"
                   />
                   <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22C55E]">
                     Precision Journalism · Living Telemetry · Pure F1

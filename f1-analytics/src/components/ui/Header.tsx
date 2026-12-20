@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { ChevronDown, Mail, User, Crown, Flag, Home, CalendarDays, Gauge, Activity, Swords, Wrench, Newspaper, FlaskConical } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const SECTIONS = [
   { href: "/race-center", label: "Race Center", icon: Flag, desc: "Tyres, pace & overtaking", color: "#FF3B30" },
@@ -24,7 +25,7 @@ function Logo() {
       <img
         src="/images/speedriser-logo.png"
         alt="SpeedRiser"
-        className="h-9 w-auto object-contain mix-blend-screen brightness-110 transition duration-300 group-hover:scale-[1.03]"
+        className="sr-logo h-9 w-auto object-contain mix-blend-screen brightness-110 transition duration-300 group-hover:scale-[1.03]"
       />
     </Link>
   );
@@ -115,7 +116,13 @@ export default function Header() {
         </div>
 
         {/* right cluster */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
+          <div className="sm:hidden">
+            <ThemeToggle compact />
+          </div>
           <div className="relative" onClick={() => setOpenProfile(!openProfile)}>
             <button className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-[#121C33] to-[#0A1120] transition hover:border-[#27F4D2]/50">
               <User className="h-4 w-4 text-white/80" />
