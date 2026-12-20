@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CreditCard, ShieldCheck, LogOut, User, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
+import { CreditCard, ShieldCheck, LogOut, User, Sparkles, CheckCircle2, AlertCircle, Check } from "lucide-react";
 import type { User as FirebaseUser } from "firebase/auth";
 import { isFirebaseConfigured } from "@/lib/firebase/client";
 import {
@@ -12,7 +12,8 @@ import {
   signOutUser,
 } from "@/lib/firebase/auth";
 import { usePremium } from "@/components/ui/Premium";
-import type { PlanId } from "@/lib/payments/pricing";
+import { HUBS } from "@/lib/analytics/registry";
+import { PLANS, type PlanId } from "@/lib/payments/pricing";
 
 declare global {
   interface Window {
@@ -36,8 +37,26 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
   const { premium, owned, unlockAll, unlockProduct } = usePremium();
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [planId, setPlanId] = useState<PlanId>("bundle_6");
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([defaultProduct]);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const requiredCount = PLANS[planId].productLimit;
+
+  const switchPlan = (next: PlanId) => {
+    setPlanId(next);
+    const limit = PLANS[next].productLimit;
+    setSelectedProducts(prev => prev.slice(0, limit));
+  };
+
+  const toggleProduct = (name: string) => {
+    setSelectedProducts(prev => {
+      if (prev.includes(name)) return prev.filter(p => p !== name);
+      if (requiredCount === 1) return [name];
+      if (prev.length >= requiredCount) return prev;
+      return [...prev, name];
+    });
+  };
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -72,6 +91,13 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         setNotice({ kind: "err", text: "Please sign in with Google first so your purchase binds securely to your account." });
         return;
       }
+      if (selectedProducts.length !== requiredCount) {
+        setNotice({
+          kind: "err",
+          text: `Please select exactly ${requiredCount} product${requiredCount > 1 ? "s" : ""} before continuing (${selectedProducts.length}/${requiredCount} picked).`,
+        });
+        return;
+      }
       const idToken = await user.getIdToken();
       const res = await fetch("/api/payments/stripe/checkout", {
         method: "POST",
@@ -81,7 +107,7 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         },
         body: JSON.stringify({
           planId,
-          productName: planId === "single" ? defaultProduct : "",
+          selectedProducts,
         }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
@@ -110,6 +136,13 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         setNotice({ kind: "err", text: "Could not load Razorpay checkout SDK." });
         return;
       }
+      if (selectedProducts.length !== requiredCount) {
+        setNotice({
+          kind: "err",
+          text: `Please select exactly ${requiredCount} product${requiredCount > 1 ? "s" : ""} before continuing (${selectedProducts.length}/${requiredCount} picked).`,
+        });
+        return;
+      }
       const idToken = await user.getIdToken();
       const orderRes = await fetch("/api/payments/razorpay/order", {
         method: "POST",
@@ -119,7 +152,7 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
         },
         body: JSON.stringify({
           planId,
-          productName: planId === "single" ? defaultProduct : "",
+          selectedProducts,
         }),
       });
       const order = (await orderRes.json()) as {
@@ -161,17 +194,21 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
           });
           const vData = (await vRes.json()) as { verified?: boolean; error?: string };
           if (vRes.ok && vData.verified) {
-            if (planId === "bundle_6") unlockAll();
-            else unlockProduct(defaultProduct);
+            // Grant ONLY the exact products selected by the buyer (never unlockAll for Pick 6!)
+            selectedProducts.forEach(p => unlockProduct(p));
+            const nextOwned = [...new Set([...owned, ...selectedProducts])];
             if (user) {
               await saveEntitlements(user.uid, {
-                premium: planId === "bundle_6" ? true : premium,
-                owned: planId === "single" ? [...new Set([...owned, defaultProduct])] : owned,
+                premium,
+                owned: nextOwned,
                 email: user.email,
                 provider: "razorpay",
               });
             }
-            setNotice({ kind: "ok", text: "Payment verified via Razorpay — access unlocked!" });
+            setNotice({
+              kind: "ok",
+              text: `Payment verified via Razorpay — unlocked ${selectedProducts.length} selected product${selectedProducts.length > 1 ? "s" : ""}!`,
+            });
           } else {
             setNotice({ kind: "err", text: vData.error ?? "Payment signature verification failed." });
           }
@@ -241,7 +278,7 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
           return (
             <button
               key={p.id}
-              onClick={() => setPlanId(p.id)}
+              onClick={() => switchPlan(p.id)}
               className="rounded-2xl border-2 p-4 text-left transition"
               style={{
                 borderColor: active ? p.accent : "rgba(255,255,255,0.12)",
@@ -255,6 +292,49 @@ export function CheckoutPanel({ defaultProduct = "Tyre Decoder" }: { defaultProd
             </button>
           );
         })}
+      </div>
+
+      {/* Explicit Product Picker (required before checkout!) */}
+      <div className="mt-5 rounded-2xl border border-white/10 bg-[#070C18]/70 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="font-head text-[13px] font-bold text-white">
+            Select your {requiredCount === 1 ? "1 product" : "6 products"} to unlock forever
+          </p>
+          <span
+            className="rounded-full px-2.5 py-0.5 font-mono text-[12px] font-bold"
+            style={{
+              background: selectedProducts.length === requiredCount ? "#22C55E22" : "#FACC1522",
+              color: selectedProducts.length === requiredCount ? "#22C55E" : "#FACC15",
+            }}
+          >
+            {selectedProducts.length} / {requiredCount} selected
+          </span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {HUBS.flatMap(hub =>
+            hub.products.map(prod => {
+              const active = selectedProducts.includes(prod.name);
+              const disabled = !active && requiredCount > 1 && selectedProducts.length >= requiredCount;
+              return (
+                <button
+                  key={prod.id}
+                  type="button"
+                  onClick={() => toggleProduct(prod.name)}
+                  disabled={disabled}
+                  className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-[12.5px] font-bold transition disabled:opacity-40"
+                  style={{
+                    borderColor: active ? "#22C55E" : "rgba(255,255,255,0.12)",
+                    background: active ? "rgba(34,197,94,0.14)" : "rgba(255,255,255,0.03)",
+                    color: active ? "#22C55E" : "#FFFFFF",
+                  }}
+                >
+                  <span className="truncate">{prod.name}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                </button>
+              );
+            }),
+          )}
+        </div>
       </div>
 
       {/* Dual Gateway Buttons */}

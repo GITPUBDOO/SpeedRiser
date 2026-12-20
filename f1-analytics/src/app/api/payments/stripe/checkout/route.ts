@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
       planId?: PlanId;
-      productName?: string;
+      selectedProducts?: string[];
     };
 
     const plan = body.planId ? PLANS[body.planId] : null;
@@ -32,10 +32,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const picked = Array.isArray(body.selectedProducts)
+      ? [...new Set(body.selectedProducts.map(s => String(s).trim()).filter(Boolean))]
+      : [];
+    if (picked.length !== plan.productLimit) {
+      return NextResponse.json(
+        {
+          error: `Please select exactly ${plan.productLimit} product${plan.productLimit > 1 ? "s" : ""} for the ${plan.name} plan (got ${picked.length}).`,
+        },
+        { status: 400 },
+      );
+    }
+
     const stripe = new Stripe(secretKey);
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
     const itemName =
-      plan.id === "single" && body.productName ? `${body.productName} — SPEEDRISER` : plan.name;
+      plan.id === "single" ? `${picked[0]} — SPEEDRISER` : `${plan.name} (${picked.length} selected)`;
 
     const session = await stripe.checkout.sessions.create({
       mode: plan.mode,
@@ -57,9 +69,9 @@ export async function POST(req: NextRequest) {
       metadata: {
         uid: user.uid,
         planId: plan.id,
-        productName: body.productName ?? "",
+        selectedProducts: picked.join(","),
       },
-      success_url: `${origin}/premium?payment=success&provider=stripe&plan=${plan.id}&product=${encodeURIComponent(body.productName ?? "")}`,
+      success_url: `${origin}/premium?payment=success&provider=stripe&plan=${plan.id}&products=${encodeURIComponent(picked.join(","))}`,
       cancel_url: `${origin}/premium?payment=cancelled&provider=stripe`,
     });
 

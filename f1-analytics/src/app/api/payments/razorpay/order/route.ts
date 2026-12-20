@@ -23,13 +23,25 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
       planId?: PlanId;
-      productName?: string;
+      selectedProducts?: string[];
     };
 
     const plan = body.planId ? PLANS[body.planId] : null;
     if (!plan) {
       return NextResponse.json(
         { error: "Invalid planId. Use 'single' or 'bundle_6'." },
+        { status: 400 },
+      );
+    }
+
+    const picked = Array.isArray(body.selectedProducts)
+      ? [...new Set(body.selectedProducts.map(s => String(s).trim()).filter(Boolean))]
+      : [];
+    if (picked.length !== plan.productLimit) {
+      return NextResponse.json(
+        {
+          error: `Please select exactly ${plan.productLimit} product${plan.productLimit > 1 ? "s" : ""} for the ${plan.name} plan (got ${picked.length}).`,
+        },
         { status: 400 },
       );
     }
@@ -42,7 +54,7 @@ export async function POST(req: NextRequest) {
       notes: {
         uid: user.uid,
         planId: plan.id,
-        productName: body.productName ?? "",
+        selectedProducts: picked.join(","),
       },
     });
 

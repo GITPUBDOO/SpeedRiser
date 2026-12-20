@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// SpeedRiser Firestore Security Rules
+// Entitlements (premium, owned, provider) are strictly server-owned.
+// Clients may READ their own document, never self-grant paid access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // Only server Admin SDK / verified webhooks may write entitlements
+    }
+    match /payments/{paymentId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false; // Server-only immutable ledger for idempotency & refunds
+    }
+  }
+}
